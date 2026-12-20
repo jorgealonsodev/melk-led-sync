@@ -7,6 +7,7 @@
 
 mod discovery;
 mod output;
+pub mod transport;
 
 pub use discovery::{
     COMPATIBLE_PREFIXES, CompatibleLight, DiscoveryError, DiscoveryStage, TESTED_MODEL, discover,

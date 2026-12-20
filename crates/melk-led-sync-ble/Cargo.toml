@@ -9,6 +9,7 @@ authors.workspace = true
 [dependencies]
 btleplug = "0.13.6"
 futures = "0.3"
+melk-led-sync-core = { path = "../melk-led-sync-core" }
 thiserror = "2.0"
 tokio = { version = "1.54", features = ["time"] }
 
