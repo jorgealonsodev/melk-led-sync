@@ -1656,6 +1656,18 @@ name = "melk-led-sync-core"
 version = "0.1.0"
 
 [[package]]
+name = "melk-led-sync-engine"
+version = "0.1.0"
+dependencies = [
+ "btleplug",
+ "melk-led-sync-ble",
+ "melk-led-sync-core",
+ "melk-led-sync-ipc",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
 name = "melk-led-sync-ipc"
 version = "0.1.0"
 dependencies = [

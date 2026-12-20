@@ -1,0 +1,15 @@
+[package]
+name = "melk-led-sync-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+btleplug = "0.13.6"
+melk-led-sync-ble = { path = "../melk-led-sync-ble" }
+melk-led-sync-core = { path = "../melk-led-sync-core" }
+melk-led-sync-ipc = { path = "../melk-led-sync-ipc" }
+thiserror = "2.0"
+tokio = { version = "1.54", features = ["rt-multi-thread", "time"] }

@@ -7,10 +7,11 @@ Initial Linux real manual control from the native window — no Ambilight, assig
 - S3: «tiene que tener ui» «con una buen ux» — PRD §10.1: "Default size 900x640, minimum 720x520. It follows the system light or dark theme." "Languages: Spanish and English, following the system by default." "Everything works from the keyboard with visible focus". §10.2: "No lights found" — "Check power, close the phone app, *Search again*"; "Light lost" — "Reconnecting…" on that monitor only.
 
 ## Tasks
-- T1 — S1: Linux private IPC with typed manual command subset and tests — worker, pending commit.
+- T1 — S1: Linux private IPC with typed manual command subset and tests — worker, committed 7f2dac6; 1084 diff lines incl lock, 8 IPC tests incl coordinated shutdown, approved.
 - T2 — S2: Background engine accessible via IPC with real BLE and fake-only test route for selected light actions, no automatic writes — worker, pending commit.
 - T3 — S3, S2: Native interactive app real mode (demo separate), bilingual UI, launch docs and fake end-to-end proofs — worker, pending commit.
 
 ## Log
 - L1: continua con lo que consideres mas optimo
 - L2: baseline efafd96 pre-existing AccessKit advisories; no hardware writes in tests.
+- L3: T1 7f2dac6 slice boundary 1084 diff lines incl lock, 8 IPC tests incl coordinated shutdown, approved; T2 in progress.
