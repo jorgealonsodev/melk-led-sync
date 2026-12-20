@@ -20,7 +20,7 @@ use melk_led_sync_ipc::{
     State, Target, default_runtime_root,
 };
 
-use crate::Language;
+use crate::{Language, i18n};
 
 /// Client I/O timeout for every explicit operation; covers 5 s scans and 20 s
 /// BLE apply sequences.
@@ -119,208 +119,277 @@ pub enum LiveTx {
     ErrorBluetoothUnavailable,
     ErrorConfirmationRequired,
     ErrorWorkerStopped,
+    AppName,
+    Ambilight,
+    IndexedTitle,
+    UnitPercent,
+    UnitDbm,
+    SignalUnknown,
+    MiddleDot,
+    ScanDone,
+    ScanError,
+    ActionRejected,
+    ActionUncertain,
+    ActionNotSent,
+    NoLightsMessage,
+    NoSupportedMessage,
+    SelectionIdentity,
+    StatusPair,
+    FieldValue,
+    SignalValue,
+    SelectionHeader,
+    PowerButton,
+    LabelColon,
+    ConfirmDetails,
+    ModeFixed,
+    ModeEffect,
+    ModeAmbilight,
+}
+
+impl LiveTx {
+    /// Every live-window translation key.
+    pub const ALL: &'static [Self] = &[
+        Self::NoLightsFound,
+        Self::CheckPower,
+        Self::SearchAgain,
+        Self::NoSupportedLights,
+        Self::ScannedLights,
+        Self::PressScan,
+        Self::Scan,
+        Self::Scanning,
+        Self::LoadingState,
+        Self::StateLoaded,
+        Self::ThisLightShows,
+        Self::FixedColor,
+        Self::LightEffects,
+        Self::Brightness,
+        Self::Speed,
+        Self::EffectNumber,
+        Self::Color,
+        Self::Hex,
+        Self::ApplyColor,
+        Self::ApplyBrightness,
+        Self::ApplyEffect,
+        Self::EffectWarning,
+        Self::EffectConfirmQuestion,
+        Self::ConfirmEffect,
+        Self::Cancel,
+        Self::Cancelled,
+        Self::SelectLightFirst,
+        Self::Select,
+        Self::Selected,
+        Self::Supported,
+        Self::Untested,
+        Self::MultipleMatches,
+        Self::Name,
+        Self::Address,
+        Self::Signal,
+        Self::Power,
+        Self::PowerOn,
+        Self::PowerOff,
+        Self::On,
+        Self::Off,
+        Self::Connected,
+        Self::Reconnecting,
+        Self::NotLinked,
+        Self::NoModeYet,
+        Self::ChooseModeFirst,
+        Self::SavedForPowerOn,
+        Self::SentToLight,
+        Self::EngineAccepted,
+        Self::EngineAcceptedUnconfirmed,
+        Self::LightIsOff,
+        Self::LightIsOn,
+        Self::EngineMarkedOnUnconfirmed,
+        Self::NoConfirmation,
+        Self::CommandNotSent,
+        Self::InvalidColor,
+        Self::InvalidEffect,
+        Self::SelectionChanged,
+        Self::KeyboardHint,
+        Self::ScopeNote,
+        Self::PresetWarmWhite,
+        Self::PresetWhite,
+        Self::PresetRed,
+        Self::PresetOrange,
+        Self::PresetYellow,
+        Self::PresetGreen,
+        Self::PresetCyan,
+        Self::PresetBlue,
+        Self::PresetViolet,
+        Self::PresetPink,
+        Self::PresetMagenta,
+        Self::PresetIce,
+        Self::ErrorMissingRuntimeDir,
+        Self::ErrorInsecureRuntimeDir,
+        Self::ErrorStartFailed,
+        Self::ErrorStartTimeout,
+        Self::ErrorTimeout,
+        Self::ErrorConnection,
+        Self::ErrorVersionMismatch,
+        Self::ErrorMessageTooLarge,
+        Self::ErrorMalformed,
+        Self::ErrorUnexpectedResponse,
+        Self::ErrorNotFound,
+        Self::ErrorInvalidArgument,
+        Self::ErrorConflict,
+        Self::ErrorBluetoothUnavailable,
+        Self::ErrorConfirmationRequired,
+        Self::ErrorWorkerStopped,
+        Self::AppName,
+        Self::Ambilight,
+        Self::IndexedTitle,
+        Self::UnitPercent,
+        Self::UnitDbm,
+        Self::SignalUnknown,
+        Self::MiddleDot,
+        Self::ScanDone,
+        Self::ScanError,
+        Self::ActionRejected,
+        Self::ActionUncertain,
+        Self::ActionNotSent,
+        Self::NoLightsMessage,
+        Self::NoSupportedMessage,
+        Self::SelectionIdentity,
+        Self::StatusPair,
+        Self::FieldValue,
+        Self::SignalValue,
+        Self::SelectionHeader,
+        Self::PowerButton,
+        Self::LabelColon,
+        Self::ConfirmDetails,
+        Self::ModeFixed,
+        Self::ModeEffect,
+        Self::ModeAmbilight,
+    ];
+
+    /// Stable catalog key for this interface string.
+    pub(crate) const fn key(self) -> &'static str {
+        use LiveTx::*;
+        match self {
+            NoLightsFound => "live.no_lights_found",
+            CheckPower => "live.check_power",
+            SearchAgain => "live.search_again",
+            NoSupportedLights => "live.no_supported_lights",
+            ScannedLights => "live.scanned_lights",
+            PressScan => "live.press_scan",
+            Scan => "live.scan",
+            Scanning => "live.scanning",
+            LoadingState => "live.loading_state",
+            StateLoaded => "live.state_loaded",
+            ThisLightShows => "common.this_light_shows",
+            FixedColor => "common.fixed_color",
+            LightEffects => "common.light_effects",
+            Brightness => "common.brightness",
+            Speed => "common.speed",
+            EffectNumber => "live.effect_number",
+            Color => "common.color",
+            Hex => "live.hex",
+            ApplyColor => "live.apply_color",
+            ApplyBrightness => "live.apply_brightness",
+            ApplyEffect => "live.apply_effect",
+            EffectWarning => "live.effect_warning",
+            EffectConfirmQuestion => "live.effect_confirm_question",
+            ConfirmEffect => "live.confirm_effect",
+            Cancel => "live.cancel",
+            Cancelled => "live.cancelled",
+            SelectLightFirst => "live.select_light_first",
+            Select => "live.select",
+            Selected => "live.selected",
+            Supported => "live.supported",
+            Untested => "live.untested",
+            MultipleMatches => "live.multiple_matches",
+            Name => "live.name",
+            Address => "live.address",
+            Signal => "live.signal",
+            Power => "common.power",
+            PowerOn => "live.power_on",
+            PowerOff => "live.power_off",
+            On => "common.on",
+            Off => "common.off",
+            Connected => "live.connected",
+            Reconnecting => "live.reconnecting",
+            NotLinked => "live.not_linked",
+            NoModeYet => "live.no_mode_yet",
+            ChooseModeFirst => "live.choose_mode_first",
+            SavedForPowerOn => "live.saved_for_power_on",
+            SentToLight => "live.sent_to_light",
+            EngineAccepted => "live.engine_accepted",
+            EngineAcceptedUnconfirmed => "live.engine_accepted_unconfirmed",
+            LightIsOff => "live.light_is_off",
+            LightIsOn => "live.light_is_on",
+            EngineMarkedOnUnconfirmed => "live.engine_marked_on_unconfirmed",
+            NoConfirmation => "live.no_confirmation",
+            CommandNotSent => "live.command_not_sent",
+            InvalidColor => "live.invalid_color",
+            InvalidEffect => "live.invalid_effect",
+            SelectionChanged => "live.selection_changed",
+            KeyboardHint => "live.keyboard_hint",
+            ScopeNote => "live.scope_note",
+            PresetWarmWhite => "common.preset_warm_white",
+            PresetWhite => "common.preset_white",
+            PresetRed => "common.preset_red",
+            PresetOrange => "common.preset_orange",
+            PresetYellow => "common.preset_yellow",
+            PresetGreen => "common.preset_green",
+            PresetCyan => "common.preset_cyan",
+            PresetBlue => "common.preset_blue",
+            PresetViolet => "common.preset_violet",
+            PresetPink => "common.preset_pink",
+            PresetMagenta => "common.preset_magenta",
+            PresetIce => "common.preset_ice",
+            ErrorMissingRuntimeDir => "live.error_missing_runtime_dir",
+            ErrorInsecureRuntimeDir => "live.error_insecure_runtime_dir",
+            ErrorStartFailed => "live.error_start_failed",
+            ErrorStartTimeout => "live.error_start_timeout",
+            ErrorTimeout => "live.error_timeout",
+            ErrorConnection => "live.error_connection",
+            ErrorVersionMismatch => "live.error_version_mismatch",
+            ErrorMessageTooLarge => "live.error_message_too_large",
+            ErrorMalformed => "live.error_malformed",
+            ErrorUnexpectedResponse => "live.error_unexpected_response",
+            ErrorNotFound => "live.error_not_found",
+            ErrorInvalidArgument => "live.error_invalid_argument",
+            ErrorConflict => "live.error_conflict",
+            ErrorBluetoothUnavailable => "live.error_bluetooth_unavailable",
+            ErrorConfirmationRequired => "live.error_confirmation_required",
+            ErrorWorkerStopped => "live.error_worker_stopped",
+            AppName => "app.name",
+            Ambilight => "live.ambilight",
+            IndexedTitle => "common.indexed_title",
+            UnitPercent => "common.unit_percent",
+            UnitDbm => "live.unit_dbm",
+            SignalUnknown => "live.signal_unknown",
+            MiddleDot => "common.middle_dot",
+            ScanDone => "live.scan_done",
+            ScanError => "live.scan_error",
+            ActionRejected => "live.action_rejected",
+            ActionUncertain => "live.action_uncertain",
+            ActionNotSent => "live.action_not_sent",
+            NoLightsMessage => "live.no_lights_message",
+            NoSupportedMessage => "live.no_supported_message",
+            SelectionIdentity => "live.selection_identity",
+            StatusPair => "live.status_pair",
+            FieldValue => "live.field_value",
+            SignalValue => "live.signal_value",
+            SelectionHeader => "live.selection_header",
+            PowerButton => "live.power_button",
+            LabelColon => "live.label_colon",
+            ConfirmDetails => "live.confirm_details",
+            ModeFixed => "live.mode_fixed",
+            ModeEffect => "live.mode_effect",
+            ModeAmbilight => "live.mode_ambilight",
+        }
+    }
+}
+
+fn live_format(language: Language, key: LiveTx, args: &[(&str, &str)]) -> String {
+    i18n::format(language, key.key(), args)
 }
 
 /// Returns the localized text for `key`.
 pub fn live_text(language: Language, key: LiveTx) -> &'static str {
-    use Language::English;
-    use LiveTx::*;
-    let (english, spanish) = match key {
-        NoLightsFound => ("No lights found.", "No se encontraron luces."),
-        CheckPower => (
-            "Check power, close the phone app.",
-            "Comprueba la alimentación y cierra la aplicación del móvil.",
-        ),
-        SearchAgain => ("Search again", "Buscar de nuevo"),
-        NoSupportedLights => (
-            "No supported lights found; other models are shown as untested.",
-            "No se encontraron luces compatibles; otros modelos aparecen sin probar.",
-        ),
-        ScannedLights => ("Nearby lights", "Luces cercanas"),
-        PressScan => (
-            "Search for nearby lights to begin.",
-            "Busca luces cercanas para empezar.",
-        ),
-        Scan => ("Search", "Buscar"),
-        Scanning => ("Searching…", "Buscando…"),
-        LoadingState => ("Loading engine state…", "Cargando estado del motor…"),
-        StateLoaded => ("Engine state loaded.", "Estado del motor cargado."),
-        ThisLightShows => ("This light shows", "Esta luz muestra"),
-        FixedColor => ("Fixed color", "Color fijo"),
-        LightEffects => ("Light effects", "Efectos de la luz"),
-        Brightness => ("Brightness", "Brillo"),
-        Speed => ("Speed", "Velocidad"),
-        EffectNumber => ("Effect number", "Número de efecto"),
-        Color => ("Color", "Color"),
-        Hex => ("Hex", "Hex"),
-        ApplyColor => ("Apply color", "Aplicar color"),
-        ApplyBrightness => ("Apply brightness", "Aplicar brillo"),
-        ApplyEffect => ("Apply effect", "Aplicar efecto"),
-        EffectWarning => (
-            "Effects may flash. Confirmation is required before sending any effect.",
-            "Los efectos pueden destellar. Hay que confirmar antes de enviar cualquier efecto.",
-        ),
-        EffectConfirmQuestion => (
-            "This effect may flash. Send it to the selected light?",
-            "Este efecto puede destellar. ¿Enviarlo a la luz seleccionada?",
-        ),
-        ConfirmEffect => ("Confirm effect", "Confirmar efecto"),
-        Cancel => ("Cancel", "Cancelar"),
-        Cancelled => (
-            "Cancelled; nothing was sent.",
-            "Cancelado; no se envió nada.",
-        ),
-        SelectLightFirst => (
-            "Select a supported light first.",
-            "Selecciona primero una luz compatible.",
-        ),
-        Select => ("Select", "Seleccionar"),
-        Selected => ("Selected", "Seleccionada"),
-        Supported => ("Supported", "Compatible"),
-        Untested => ("Untested", "Sin probar"),
-        MultipleMatches => ("Multiple matches", "Varias coincidencias"),
-        Name => ("Name", "Nombre"),
-        Address => ("Address", "Dirección"),
-        Signal => ("Signal", "Señal"),
-        Power => ("Power", "Encendido"),
-        PowerOn => ("Turn on", "Encender"),
-        PowerOff => ("Turn off", "Apagar"),
-        On => ("On", "Encendida"),
-        Off => ("Off", "Apagada"),
-        Connected => ("Connected", "Conectada"),
-        Reconnecting => ("Reconnecting…", "Reconectando…"),
-        NotLinked => ("Not controlled yet", "Aún sin controlar"),
-        NoModeYet => ("No mode yet", "Sin modo todavía"),
-        ChooseModeFirst => (
-            "Apply a color or effect first; brightness needs an active mode.",
-            "Aplica primero un color o efecto; el brillo necesita un modo activo.",
-        ),
-        SavedForPowerOn => (
-            "Saved. It will apply when the light is on.",
-            "Guardado. Se aplicará cuando la luz esté encendida.",
-        ),
-        SentToLight => (
-            "Sent to the light and confirmed by the engine.",
-            "Enviado a la luz y confirmado por el motor.",
-        ),
-        EngineAccepted => ("Accepted by the engine.", "Aceptado por el motor."),
-        EngineAcceptedUnconfirmed => (
-            "Accepted by the engine; the light has not confirmed it.",
-            "Aceptado por el motor; la luz no lo ha confirmado.",
-        ),
-        LightIsOff => ("The light is off.", "La luz está apagada."),
-        LightIsOn => ("The light is on.", "La luz está encendida."),
-        EngineMarkedOnUnconfirmed => (
-            "The engine marked it on; the light has not confirmed it.",
-            "El motor la marcó como encendida; la luz no lo ha confirmado.",
-        ),
-        NoConfirmation => (
-            "The engine did not confirm the command. The light may or may not have changed; check it before trying again.",
-            "El motor no confirmó el comando. La luz puede o no haber cambiado; compruébala antes de reintentar.",
-        ),
-        CommandNotSent => ("The command was not sent.", "No se envió el comando."),
-        InvalidColor => (
-            "Enter a color as #rrggbb.",
-            "Introduce un color como #rrggbb.",
-        ),
-        InvalidEffect => (
-            "Effect number must be 1–220, speed and brightness 0–100.",
-            "El número de efecto debe ser 1–220; velocidad y brillo, 0–100.",
-        ),
-        SelectionChanged => (
-            "The selected light changed; review the effect again.",
-            "La luz seleccionada cambió; revisa el efecto de nuevo.",
-        ),
-        KeyboardHint => (
-            "Keys: S search · 1–9 select · P power · C color · B brightness · E effect · Y confirm · Esc cancel · L language",
-            "Teclas: S buscar · 1–9 seleccionar · P encender/apagar · C color · B brillo · E efecto · Y confirmar · Esc cancelar · L idioma",
-        ),
-        ScopeNote => (
-            "Initial manual control: fixed color, effects, brightness and power. Ambilight, assignments and persistence are not part of this window yet.",
-            "Control manual inicial: color fijo, efectos, brillo y encendido. Ambilight, asignaciones y persistencia todavía no forman parte de esta ventana.",
-        ),
-        PresetWarmWhite => ("Warm white", "Blanco cálido"),
-        PresetWhite => ("White", "Blanco"),
-        PresetRed => ("Red", "Rojo"),
-        PresetOrange => ("Orange", "Naranja"),
-        PresetYellow => ("Yellow", "Amarillo"),
-        PresetGreen => ("Green", "Verde"),
-        PresetCyan => ("Cyan", "Cian"),
-        PresetBlue => ("Blue", "Azul"),
-        PresetViolet => ("Violet", "Violeta"),
-        PresetPink => ("Pink", "Rosa"),
-        PresetMagenta => ("Magenta", "Magenta"),
-        PresetIce => ("Ice", "Hielo"),
-        ErrorMissingRuntimeDir => (
-            "XDG_RUNTIME_DIR is not set. Start the app from your Linux desktop session.",
-            "XDG_RUNTIME_DIR no está definido. Inicia la aplicación desde tu sesión de escritorio Linux.",
-        ),
-        ErrorInsecureRuntimeDir => (
-            "The runtime directory is not private to your user (mode 0700 required).",
-            "El directorio de ejecución no es privado para tu usuario (se requiere modo 0700).",
-        ),
-        ErrorStartFailed => (
-            "Could not start the background engine. Check the installation and try again.",
-            "No se pudo iniciar el motor en segundo plano. Comprueba la instalación e inténtalo de nuevo.",
-        ),
-        ErrorStartTimeout => (
-            "The background engine did not answer in time. Try again.",
-            "El motor en segundo plano no respondió a tiempo. Inténtalo de nuevo.",
-        ),
-        ErrorTimeout => (
-            "The engine did not answer in time. Try again.",
-            "El motor no respondió a tiempo. Inténtalo de nuevo.",
-        ),
-        ErrorConnection => (
-            "Could not reach the local engine. Try again.",
-            "No se pudo conectar con el motor local. Inténtalo de nuevo.",
-        ),
-        ErrorVersionMismatch => (
-            "The running engine has an incompatible version. Close it and try again.",
-            "El motor en ejecución tiene una versión incompatible. Ciérralo e inténtalo de nuevo.",
-        ),
-        ErrorMessageTooLarge => (
-            "A message was too large for the local channel.",
-            "Un mensaje superó el tamaño del canal local.",
-        ),
-        ErrorMalformed => (
-            "The local channel returned a malformed message.",
-            "El canal local devolvió un mensaje mal formado.",
-        ),
-        ErrorUnexpectedResponse => (
-            "The engine returned an unexpected response.",
-            "El motor devolvió una respuesta inesperada.",
-        ),
-        ErrorNotFound => (
-            "The light was not found. Search again and select a supported light.",
-            "No se encontró la luz. Busca de nuevo y selecciona una luz compatible.",
-        ),
-        ErrorInvalidArgument => (
-            "The engine rejected the request values.",
-            "El motor rechazó los valores solicitados.",
-        ),
-        ErrorConflict => (
-            "The request conflicts with the current light state.",
-            "La solicitud entra en conflicto con el estado actual de la luz.",
-        ),
-        ErrorBluetoothUnavailable => (
-            "The light did not confirm the command. It may not have received it; check that Bluetooth and the light are on, then try again.",
-            "La luz no confirmó el comando. Puede que no lo haya recibido; comprueba que el Bluetooth y la luz estén encendidos e inténtalo de nuevo.",
-        ),
-        ErrorConfirmationRequired => (
-            "This effect needs explicit confirmation first.",
-            "Este efecto necesita confirmación explícita primero.",
-        ),
-        ErrorWorkerStopped => (
-            "The background worker stopped. Reopen the window and try again.",
-            "El trabajador en segundo plano se detuvo. Vuelve a abrir la ventana e inténtalo de nuevo.",
-        ),
-    };
-    if language == English {
-        english
-    } else {
-        spanish
-    }
+    i18n::translate(language, key.key())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1196,18 +1265,23 @@ impl LiveApp {
             Some(Feedback::Scanning) => live_text(language, LiveTx::Scanning).to_owned(),
             Some(Feedback::StateLoaded) => live_text(language, LiveTx::StateLoaded).to_owned(),
             Some(Feedback::ScanDone { total, supported }) => {
-                if language == Language::English {
-                    format!("Found {total} lights ({supported} supported).")
-                } else {
-                    format!("Se encontraron {total} luces ({supported} compatibles).")
-                }
+                let total = total.to_string();
+                let supported = supported.to_string();
+                live_format(
+                    language,
+                    LiveTx::ScanDone,
+                    &[("total", &total), ("supported", &supported)],
+                )
             }
             Some(Feedback::NoLights) => self.no_lights_message(),
             Some(Feedback::NoSupported) => self.no_supported_message(),
-            Some(Feedback::ScanError(error)) => format!(
-                "{} {}",
-                live_text(language, error_key(*error)),
-                live_text(language, LiveTx::SearchAgain)
+            Some(Feedback::ScanError(error)) => live_format(
+                language,
+                LiveTx::ScanError,
+                &[
+                    ("error", live_text(language, error_key(*error))),
+                    ("search_again", live_text(language, LiveTx::SearchAgain)),
+                ],
             ),
             Some(Feedback::StateError(error)) => live_text(language, error_key(*error)).to_owned(),
             Some(Feedback::Local(key)) => live_text(language, *key).to_owned(),
@@ -1217,22 +1291,37 @@ impl LiveApp {
                 result,
             }) => match result {
                 ActionResultFeedback::Accepted => self.accepted_message(*kind, address),
-                ActionResultFeedback::Rejected(error) => format!(
-                    "{}: {}",
-                    live_text(language, kind.label()),
-                    live_text(language, error_key(*error))
+                ActionResultFeedback::Rejected(error) => live_format(
+                    language,
+                    LiveTx::ActionRejected,
+                    &[
+                        ("action", live_text(language, kind.label())),
+                        ("error", live_text(language, error_key(*error))),
+                    ],
                 ),
-                ActionResultFeedback::Uncertain(error) => format!(
-                    "{}: {} {}",
-                    live_text(language, kind.label()),
-                    live_text(language, LiveTx::NoConfirmation),
-                    live_text(language, error_key(*error))
+                ActionResultFeedback::Uncertain(error) => live_format(
+                    language,
+                    LiveTx::ActionUncertain,
+                    &[
+                        ("action", live_text(language, kind.label())),
+                        (
+                            "no_confirmation",
+                            live_text(language, LiveTx::NoConfirmation),
+                        ),
+                        ("error", live_text(language, error_key(*error))),
+                    ],
                 ),
-                ActionResultFeedback::NotSent(error) => format!(
-                    "{}: {} {}",
-                    live_text(language, kind.label()),
-                    live_text(language, LiveTx::CommandNotSent),
-                    live_text(language, error_key(*error))
+                ActionResultFeedback::NotSent(error) => live_format(
+                    language,
+                    LiveTx::ActionNotSent,
+                    &[
+                        ("action", live_text(language, kind.label())),
+                        (
+                            "command_not_sent",
+                            live_text(language, LiveTx::CommandNotSent),
+                        ),
+                        ("error", live_text(language, error_key(*error))),
+                    ],
                 ),
             },
         }
@@ -1251,21 +1340,30 @@ impl LiveApp {
 
     fn no_lights_message(&self) -> String {
         let language = self.language;
-        format!(
-            "{} {} {}",
-            live_text(language, LiveTx::NoLightsFound),
-            live_text(language, LiveTx::CheckPower),
-            live_text(language, LiveTx::SearchAgain)
+        live_format(
+            language,
+            LiveTx::NoLightsMessage,
+            &[
+                ("no_lights", live_text(language, LiveTx::NoLightsFound)),
+                ("check_power", live_text(language, LiveTx::CheckPower)),
+                ("search_again", live_text(language, LiveTx::SearchAgain)),
+            ],
         )
     }
 
     fn no_supported_message(&self) -> String {
         let language = self.language;
-        format!(
-            "{} {} {}",
-            live_text(language, LiveTx::NoSupportedLights),
-            live_text(language, LiveTx::CheckPower),
-            live_text(language, LiveTx::SearchAgain)
+        live_format(
+            language,
+            LiveTx::NoSupportedMessage,
+            &[
+                (
+                    "no_supported",
+                    live_text(language, LiveTx::NoSupportedLights),
+                ),
+                ("check_power", live_text(language, LiveTx::CheckPower)),
+                ("search_again", live_text(language, LiveTx::SearchAgain)),
+            ],
         )
     }
 
@@ -1505,7 +1603,11 @@ impl LiveApp {
         let Some(light) = self.lights.iter().find(|light| &light.address == address) else {
             return live_text(language, LiveTx::SelectLightFirst).to_owned();
         };
-        let mut parts = vec![format!("{} ({})", light.name, light.address)];
+        let mut parts = vec![live_format(
+            language,
+            LiveTx::SelectionIdentity,
+            &[("name", &light.name), ("address", &light.address)],
+        )];
         match &light.state {
             Some(state) => {
                 parts.push(
@@ -1536,7 +1638,8 @@ impl LiveApp {
             }
             None => parts.push(live_text(language, LiveTx::NotLinked).to_owned()),
         }
-        parts.join(" · ")
+        let separator = text_separator(language);
+        parts.join(&separator)
     }
 
     fn accepted_message(&self, kind: ActionKind, address: &str) -> String {
@@ -1710,37 +1813,27 @@ impl LiveApp {
             .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(
-                        RichText::new("melk-led-sync")
+                        RichText::new(live_text(language, LiveTx::AppName))
                             .size(21.0)
                             .strong()
                             .color(p.text),
                     );
                     ui.with_layout(Layout::right_to_left(egui::Align::Center), |ui| {
-                        let mut selected_language = language;
-                        for (value, label) in [
-                            (Language::Spanish, "Español"),
-                            (Language::English, "English"),
-                        ] {
-                            let selected = selected_language == value;
-                            let button = egui::Button::new(
-                                RichText::new(label).strong().color(if selected {
-                                    p.on_accent
-                                } else {
-                                    p.text
-                                }),
-                            )
-                            .fill(if selected { p.accent_bg } else { p.surface })
-                            .stroke(Stroke::new(1.0, if selected { p.accent } else { p.border }))
-                            .corner_radius(8)
-                            .min_size(egui::vec2(82.0, 32.0));
-                            let response = ui.add(button);
-                            focus_ring(ui, &response, p);
-                            if response.clicked() && selected_language != value {
-                                selected_language = value;
-                            }
-                        }
-                        if selected_language != language {
-                            language_choice = Some(selected_language);
+                        if let Some(choice) = i18n::language_picker(
+                            ui,
+                            language,
+                            i18n::LanguagePickerStyle {
+                                text: p.text,
+                                selected_text: p.on_accent,
+                                surface: p.surface,
+                                accent_bg: p.accent_bg,
+                                accent: p.accent,
+                                border: p.border,
+                                focus: p.focus,
+                                button_size: egui::vec2(82.0, 32.0),
+                            },
+                        ) {
+                            language_choice = Some(choice);
                         }
                         let scan_label = live_text(language, LiveTx::Scan);
                         let scan = primary_button(p, scan_label);
@@ -1884,17 +1977,18 @@ impl eframe::App for LiveApp {
 ///
 /// Returns an [`eframe::Error`] when the window or graphics context cannot start.
 pub fn run(language: Language) -> eframe::Result {
+    let title = live_text(language, LiveTx::AppName);
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([900.0, 640.0])
             .with_min_inner_size([720.0, 520.0])
-            .with_title("melk-led-sync"),
+            .with_title(title),
         renderer: eframe::Renderer::Glow,
         centered: true,
         ..Default::default()
     };
     eframe::run_native(
-        "melk-led-sync",
+        title,
         options,
         Box::new(move |_cc| Ok(Box::new(LiveApp::new(language)))),
     )
@@ -1972,12 +2066,13 @@ fn render_light_list(
             .inner_margin(egui::Margin::same(10))
             .show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(
-                        RichText::new(format!("{} · {}", index.saturating_add(1), light.name))
-                            .strong()
-                            .size(16.0)
-                            .color(p.text),
+                    let item_index = index.saturating_add(1).to_string();
+                    let item_title = live_format(
+                        language,
+                        LiveTx::IndexedTitle,
+                        &[("index", &item_index), ("label", &light.name)],
                     );
+                    ui.label(RichText::new(item_title).strong().size(16.0).color(p.text));
                     if !light.tested {
                         ui.label(
                             RichText::new(live_text(language, LiveTx::Untested))
@@ -2003,24 +2098,38 @@ fn render_light_list(
                         );
                     }
                 });
-                ui.label(
-                    RichText::new(format!(
-                        "{}: {}",
-                        live_text(language, LiveTx::Address),
-                        light.address
-                    ))
-                    .color(p.secondary)
-                    .size(14.0),
+                let address_line = live_format(
+                    language,
+                    LiveTx::FieldValue,
+                    &[
+                        ("label", live_text(language, LiveTx::Address)),
+                        ("value", &light.address),
+                    ],
                 );
+                ui.label(RichText::new(address_line).color(p.secondary).size(14.0));
                 let signal = match light.rssi {
-                    Some(rssi) => format!("{rssi} dBm"),
-                    None => "—".to_owned(),
+                    Some(rssi) => {
+                        let rssi = rssi.to_string();
+                        live_format(
+                            language,
+                            LiveTx::SignalValue,
+                            &[
+                                ("rssi", &rssi),
+                                ("unit", live_text(language, LiveTx::UnitDbm)),
+                            ],
+                        )
+                    }
+                    None => live_text(language, LiveTx::SignalUnknown).to_owned(),
                 };
-                ui.label(
-                    RichText::new(format!("{}: {signal}", live_text(language, LiveTx::Signal)))
-                        .color(p.secondary)
-                        .size(14.0),
+                let signal_line = live_format(
+                    language,
+                    LiveTx::FieldValue,
+                    &[
+                        ("label", live_text(language, LiveTx::Signal)),
+                        ("value", &signal),
+                    ],
                 );
+                ui.label(RichText::new(signal_line).color(p.secondary).size(14.0));
                 if let Some(state) = &light.state {
                     let on_off = live_text(
                         language,
@@ -2038,15 +2147,16 @@ fn render_light_list(
                             LiveTx::Reconnecting
                         },
                     );
-                    ui.label(
-                        RichText::new(format!("{on_off} · {connection}"))
-                            .strong()
-                            .color(if state.enabled {
-                                if state.connected { p.ok } else { p.warn }
-                            } else {
-                                p.secondary
-                            }),
+                    let status_pair = live_format(
+                        language,
+                        LiveTx::StatusPair,
+                        &[("state", on_off), ("connection", connection)],
                     );
+                    ui.label(RichText::new(status_pair).strong().color(if state.enabled {
+                        if state.connected { p.ok } else { p.warn }
+                    } else {
+                        p.secondary
+                    }));
                     if let Some(mode) = &state.mode {
                         ui.label(
                             RichText::new(mode_summary(language, mode))
@@ -2119,15 +2229,16 @@ fn render_controls(
         );
         return;
     };
-    ui.heading(
-        RichText::new(format!(
-            "{}: {} · {}",
-            live_text(language, LiveTx::Name),
-            light.name,
-            light.address
-        ))
-        .color(p.text),
+    let selection_header = live_format(
+        language,
+        LiveTx::SelectionHeader,
+        &[
+            ("label", live_text(language, LiveTx::Name)),
+            ("name", &light.name),
+            ("address", &light.address),
+        ],
     );
+    ui.heading(RichText::new(selection_header).color(p.text));
     let enabled = light.state.as_ref().is_some_and(|state| state.enabled);
     let power_label = live_text(
         language,
@@ -2138,22 +2249,23 @@ fn render_controls(
         },
     );
     ui.horizontal_wrapped(|ui| {
-        let button = egui::Button::new(
-            RichText::new(format!(
-                "{}: {power_label}",
-                live_text(language, LiveTx::Power)
-            ))
-            .strong()
-            .color(p.on_accent),
-        )
-        .fill(if enabled {
-            p.surface_strong
-        } else {
-            p.accent_bg
-        })
-        .stroke(Stroke::new(1.0, p.accent))
-        .corner_radius(8)
-        .min_size(egui::vec2(170.0, 34.0));
+        let power_label = live_format(
+            language,
+            LiveTx::PowerButton,
+            &[
+                ("label", live_text(language, LiveTx::Power)),
+                ("value", power_label),
+            ],
+        );
+        let button = egui::Button::new(RichText::new(power_label).strong().color(p.on_accent))
+            .fill(if enabled {
+                p.surface_strong
+            } else {
+                p.accent_bg
+            })
+            .stroke(Stroke::new(1.0, p.accent))
+            .corner_radius(8)
+            .min_size(egui::vec2(170.0, 34.0));
         let response = ui.add_enabled(!controls.busy && controls.pending.is_none(), button);
         focus_ring(ui, &response, p);
         if response.clicked() {
@@ -2176,8 +2288,13 @@ fn render_controls(
                     LiveTx::Reconnecting
                 },
             );
+            let status_pair = live_format(
+                language,
+                LiveTx::StatusPair,
+                &[("state", on_off), ("connection", connection)],
+            );
             ui.label(
-                RichText::new(format!("{on_off} · {connection}"))
+                RichText::new(status_pair)
                     .strong()
                     .color(if state.connected { p.ok } else { p.warn }),
             );
@@ -2234,11 +2351,12 @@ fn render_controls(
                     form.color_hex = rgb_hex(form.fixed_color);
                     form.color_hex_valid = true;
                 }
-                ui.label(
-                    RichText::new(format!("{}:", live_text(language, LiveTx::Hex)))
-                        .strong()
-                        .color(p.text),
+                let hex_label = live_format(
+                    language,
+                    LiveTx::LabelColon,
+                    &[("label", live_text(language, LiveTx::Hex))],
                 );
+                ui.label(RichText::new(hex_label).strong().color(p.text));
                 let response = ui.add(
                     egui::TextEdit::singleline(&mut form.color_hex)
                         .desired_width(96.0)
@@ -2316,8 +2434,10 @@ fn render_controls(
                     .color(p.text),
             );
             ui.spacing_mut().slider_width = (ui.available_width() - 150.0).clamp(140.0, 340.0);
-            let response =
-                ui.add(egui::Slider::new(&mut form.brightness, 0..=MAX_PERCENT).suffix("%"));
+            let response = ui.add(
+                egui::Slider::new(&mut form.brightness, 0..=MAX_PERCENT)
+                    .suffix(live_text(language, LiveTx::UnitPercent)),
+            );
             focus_ring(ui, &response, p);
             let has_mode = light
                 .state
@@ -2369,8 +2489,10 @@ fn render_controls(
                         .strong()
                         .color(p.text),
                 );
-                let response =
-                    ui.add(egui::Slider::new(&mut form.effect_speed, 0..=MAX_PERCENT).suffix("%"));
+                let response = ui.add(
+                    egui::Slider::new(&mut form.effect_speed, 0..=MAX_PERCENT)
+                        .suffix(live_text(language, LiveTx::UnitPercent)),
+                );
                 focus_ring(ui, &response, p);
             });
             ui.horizontal_wrapped(|ui| {
@@ -2380,7 +2502,8 @@ fn render_controls(
                         .color(p.text),
                 );
                 let response = ui.add(
-                    egui::Slider::new(&mut form.effect_brightness, 0..=MAX_PERCENT).suffix("%"),
+                    egui::Slider::new(&mut form.effect_brightness, 0..=MAX_PERCENT)
+                        .suffix(live_text(language, LiveTx::UnitPercent)),
                 );
                 focus_ring(ui, &response, p);
             });
@@ -2430,19 +2553,24 @@ fn render_confirmation(
                     .size(16.0)
                     .color(p.warn),
             );
-            ui.label(
-                RichText::new(format!(
-                    "{}: {} · {}: {}% · {}: {}% · {}",
-                    live_text(language, LiveTx::EffectNumber),
-                    pending.effect,
-                    live_text(language, LiveTx::Speed),
-                    pending.speed,
-                    live_text(language, LiveTx::Brightness),
-                    pending.brightness,
-                    pending.address
-                ))
-                .color(p.text),
+            let effect = pending.effect.to_string();
+            let speed = pending.speed.to_string();
+            let brightness = pending.brightness.to_string();
+            let details = live_format(
+                language,
+                LiveTx::ConfirmDetails,
+                &[
+                    ("effect_label", live_text(language, LiveTx::EffectNumber)),
+                    ("effect", &effect),
+                    ("speed_label", live_text(language, LiveTx::Speed)),
+                    ("speed", &speed),
+                    ("percent", live_text(language, LiveTx::UnitPercent)),
+                    ("brightness_label", live_text(language, LiveTx::Brightness)),
+                    ("brightness", &brightness),
+                    ("address", &pending.address),
+                ],
             );
+            ui.label(RichText::new(details).color(p.text));
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
                 let confirm = egui::Button::new(
@@ -2489,25 +2617,60 @@ fn primary_button(palette: Palette, label: &str) -> egui::Button<'static> {
 }
 
 fn mode_summary(language: Language, mode: &Mode) -> String {
+    let percent = live_text(language, LiveTx::UnitPercent);
+    let brightness_label = live_text(language, LiveTx::Brightness);
     match mode {
-        Mode::Fixed(color, brightness) => format!(
-            "{}: {} · {} {brightness}%",
-            live_text(language, LiveTx::FixedColor),
-            color,
-            live_text(language, LiveTx::Brightness)
-        ),
-        Mode::Effect(effect, speed, brightness) => format!(
-            "{}: {} · {} {speed}% · {} {brightness}%",
-            live_text(language, LiveTx::LightEffects),
-            effect,
-            live_text(language, LiveTx::Speed),
-            live_text(language, LiveTx::Brightness)
-        ),
-        Mode::Ambilight(brightness) => format!(
-            "Ambilight · {} {brightness}%",
-            live_text(language, LiveTx::Brightness)
-        ),
+        Mode::Fixed(color, brightness) => {
+            let brightness = brightness.to_string();
+            live_format(
+                language,
+                LiveTx::ModeFixed,
+                &[
+                    ("label", live_text(language, LiveTx::FixedColor)),
+                    ("color", color),
+                    ("brightness_label", brightness_label),
+                    ("brightness", &brightness),
+                    ("percent", percent),
+                ],
+            )
+        }
+        Mode::Effect(effect, speed, brightness) => {
+            let effect = effect.to_string();
+            let speed = speed.to_string();
+            let brightness = brightness.to_string();
+            live_format(
+                language,
+                LiveTx::ModeEffect,
+                &[
+                    ("label", live_text(language, LiveTx::LightEffects)),
+                    ("effect", &effect),
+                    ("speed_label", live_text(language, LiveTx::Speed)),
+                    ("speed", &speed),
+                    ("brightness_label", brightness_label),
+                    ("brightness", &brightness),
+                    ("percent", percent),
+                ],
+            )
+        }
+        Mode::Ambilight(brightness) => {
+            let brightness = brightness.to_string();
+            live_format(
+                language,
+                LiveTx::ModeAmbilight,
+                &[
+                    ("ambilight", live_text(language, LiveTx::Ambilight)),
+                    ("brightness_label", brightness_label),
+                    ("brightness", &brightness),
+                    ("percent", percent),
+                ],
+            )
+        }
     }
+}
+
+fn text_separator(language: Language) -> String {
+    let dot = live_text(language, LiveTx::MiddleDot);
+    format!(" {dot} ")
 }
 
 fn valid_effect(effect: u8, speed: u8, brightness: u8) -> bool {
@@ -2612,6 +2775,7 @@ fn apply_style(style: &mut egui::Style, p: Palette) {
 }
 
 fn install_styles(ctx: &egui::Context) {
+    crate::fonts::install_system_fallback(ctx);
     for (theme, palette) in [
         (egui::Theme::Light, Palette::for_theme(egui::Theme::Light)),
         (egui::Theme::Dark, Palette::for_theme(egui::Theme::Dark)),

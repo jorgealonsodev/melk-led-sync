@@ -9,10 +9,11 @@ Initial Linux real manual control from the native window — no Ambilight, assig
 ## Tasks
 - T1 — S1: Linux private IPC with typed manual command subset and tests — worker, committed 7f2dac6; 1084 diff lines incl lock, 8 IPC tests incl coordinated shutdown, approved.
 - T2 — S2: Background engine accessible via IPC with real BLE and fake-only test route for selected light actions, no automatic writes — worker, committed 20f12e8; 901 diff lines; 65 tests; approved.
-- T3 — S3, S2: Native interactive app real mode (demo separate), bilingual UI, launch docs and fake end-to-end proofs — worker, in progress.
+- T3 — S3, S2: Native interactive app real mode (demo separate), bilingual UI, launch docs and fake end-to-end proofs — worker, committed 13d5893; slice boundary 3688 diff lines; 76 tests fake only, no physical writes; approved.
 
 ## Log
 - L1: continua con lo que consideres mas optimo
 - L2: baseline efafd96 pre-existing AccessKit advisories; no hardware writes in tests.
 - L3: T1 7f2dac6 slice boundary 1084 diff lines incl lock, 8 IPC tests incl coordinated shutdown, approved; T2 in progress.
 - L4: T2 20f12e8 901 diff lines 65 tests approved; T3 in progress.
+- L5: T3 13d5893 slice boundary 3688 diff lines, 76 tests fake only, no physical writes, approved.

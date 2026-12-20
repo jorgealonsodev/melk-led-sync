@@ -13,7 +13,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.as_slice() {
         [] => {
-            let language = locale_language();
+            let language = Language::from_env();
             match melk_led_sync_ui::live::run(language) {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(error) => {
@@ -40,12 +40,4 @@ fn main() -> ExitCode {
             ExitCode::from(2)
         }
     }
-}
-
-fn locale_language() -> Language {
-    let locale = ["LC_ALL", "LC_MESSAGES", "LANG"]
-        .into_iter()
-        .find_map(|key| std::env::var(key).ok())
-        .unwrap_or_default();
-    Language::from_locale(&locale)
 }

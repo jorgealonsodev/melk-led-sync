@@ -8,33 +8,12 @@
 
 pub mod live;
 
+mod fonts;
+mod i18n;
+
+pub use i18n::Language;
+
 use eframe::egui::{self, Color32, RichText, Stroke};
-
-/// Interface language. Spanish and English are supported (PRD §10.1).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Language {
-    English,
-    Spanish,
-}
-
-impl Language {
-    /// Picks Spanish for `es` locales and English otherwise.
-    pub fn from_locale(locale: &str) -> Self {
-        if locale.trim().to_ascii_lowercase().starts_with("es") {
-            Self::Spanish
-        } else {
-            Self::English
-        }
-    }
-
-    /// Switches between the two supported languages.
-    pub fn toggle(self) -> Self {
-        match self {
-            Self::English => Self::Spanish,
-            Self::Spanish => Self::English,
-        }
-    }
-}
 
 /// Translatable interface strings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,78 +59,149 @@ pub enum Tx {
     AppliedToAll,
     ApplySkipped,
     ShortcutsHint,
+    AppName,
+    WindowTitle,
+    IndexedTitle,
+    UnitPercent,
+    UnitMilliseconds,
+    MiddleDot,
+    ModeFixed,
+    ModeEffect,
+    ModeAmbilight,
+    StatusPower,
+    StatusSelected,
+    DisabledAmbilightHint,
+    BrightnessValue,
+}
+
+impl Tx {
+    /// Every demo translation key.
+    pub const ALL: &'static [Self] = &[
+        Self::DemoBadge,
+        Self::DemoNotice,
+        Self::Overview,
+        Self::MonitorLeft,
+        Self::MonitorRight,
+        Self::NoScreen,
+        Self::ThisLightShows,
+        Self::FixedColor,
+        Self::LightEffects,
+        Self::Ambilight,
+        Self::On,
+        Self::Off,
+        Self::Power,
+        Self::Selected,
+        Self::Brightness,
+        Self::Color,
+        Self::PresetWarmWhite,
+        Self::PresetRed,
+        Self::PresetOrange,
+        Self::PresetGreen,
+        Self::PresetBlue,
+        Self::PresetViolet,
+        Self::Effect,
+        Self::Speed,
+        Self::Profile,
+        Self::Saturation,
+        Self::Smoothing,
+        Self::Balanced,
+        Self::Vivid,
+        Self::Cinema,
+        Self::EffectRainbowUp,
+        Self::EffectFire,
+        Self::EffectChase,
+        Self::EffectPulseFlash,
+        Self::FlashWarning,
+        Self::SimulatedPreview,
+        Self::NoCaptureNote,
+        Self::ApplyToAll,
+        Self::AppliedToAll,
+        Self::ApplySkipped,
+        Self::ShortcutsHint,
+        Self::AppName,
+        Self::WindowTitle,
+        Self::IndexedTitle,
+        Self::UnitPercent,
+        Self::UnitMilliseconds,
+        Self::MiddleDot,
+        Self::ModeFixed,
+        Self::ModeEffect,
+        Self::ModeAmbilight,
+        Self::StatusPower,
+        Self::StatusSelected,
+        Self::DisabledAmbilightHint,
+        Self::BrightnessValue,
+    ];
+
+    /// Stable catalog key for this interface string.
+    pub(crate) const fn key(self) -> &'static str {
+        use Tx::*;
+        match self {
+            DemoBadge => "demo.badge",
+            DemoNotice => "demo.notice",
+            Overview => "demo.overview",
+            MonitorLeft => "demo.monitor_left",
+            MonitorRight => "demo.monitor_right",
+            NoScreen => "demo.no_screen",
+            ThisLightShows => "common.this_light_shows",
+            FixedColor => "common.fixed_color",
+            LightEffects => "common.light_effects",
+            Ambilight => "common.ambilight",
+            On => "common.on",
+            Off => "common.off",
+            Power => "common.power",
+            Selected => "demo.selected",
+            Brightness => "common.brightness",
+            Color => "common.color",
+            PresetWarmWhite => "common.preset_warm_white",
+            PresetRed => "common.preset_red",
+            PresetOrange => "common.preset_orange",
+            PresetGreen => "common.preset_green",
+            PresetBlue => "common.preset_blue",
+            PresetViolet => "common.preset_violet",
+            Effect => "common.effect",
+            Speed => "common.speed",
+            Profile => "demo.profile",
+            Saturation => "demo.saturation",
+            Smoothing => "demo.smoothing",
+            Balanced => "demo.profile_balanced",
+            Vivid => "demo.profile_vivid",
+            Cinema => "demo.profile_cinema",
+            EffectRainbowUp => "common.effect_rainbow_up",
+            EffectFire => "common.effect_fire",
+            EffectChase => "common.effect_chase",
+            EffectPulseFlash => "common.effect_pulse_flash",
+            FlashWarning => "demo.flash_warning",
+            SimulatedPreview => "demo.simulated_preview",
+            NoCaptureNote => "demo.no_capture_note",
+            ApplyToAll => "demo.apply_to_all",
+            AppliedToAll => "demo.applied_to_all",
+            ApplySkipped => "demo.apply_skipped",
+            ShortcutsHint => "demo.shortcuts_hint",
+            AppName => "app.name",
+            WindowTitle => "demo.window_title",
+            IndexedTitle => "common.indexed_title",
+            UnitPercent => "common.unit_percent",
+            UnitMilliseconds => "common.unit_milliseconds",
+            MiddleDot => "common.middle_dot",
+            ModeFixed => "demo.mode_fixed",
+            ModeEffect => "demo.mode_effect",
+            ModeAmbilight => "demo.mode_ambilight",
+            StatusPower => "demo.status_power",
+            StatusSelected => "demo.status_selected",
+            DisabledAmbilightHint => "demo.disabled_ambilight_hint",
+            BrightnessValue => "demo.brightness_value",
+        }
+    }
+}
+
+fn format_tx(language: Language, key: Tx, args: &[(&str, &str)]) -> String {
+    i18n::format(language, key.key(), args)
 }
 
 /// Returns the localized text for `key`.
 pub fn text(language: Language, key: Tx) -> &'static str {
-    use Language::English;
-    use Tx::*;
-    let (english, spanish) = match key {
-        DemoBadge => ("Preview demo", "Demo de vista previa"),
-        DemoNotice => (
-            "This window uses no Bluetooth or screen capture; changes stay local.",
-            "Esta demo funciona sin Bluetooth ni captura de pantalla; los cambios son locales.",
-        ),
-        Overview => ("Monitors", "Pantallas"),
-        MonitorLeft => ("Left", "Izquierda"),
-        MonitorRight => ("Right", "Derecha"),
-        NoScreen => ("No screen", "Sin pantalla"),
-        ThisLightShows => ("This light shows", "Esta luz muestra"),
-        FixedColor => ("Fixed color", "Color fijo"),
-        LightEffects => ("Light effects", "Efectos de la luz"),
-        Ambilight => ("Ambilight", "Ambilight"),
-        On => ("On", "Encendida"),
-        Off => ("Off", "Apagada"),
-        Power => ("Power", "Encendido"),
-        Selected => ("Editing", "Editando"),
-        Brightness => ("Brightness", "Brillo"),
-        Color => ("Color", "Color"),
-        PresetWarmWhite => ("Warm white", "Blanco cálido"),
-        PresetRed => ("Red", "Rojo"),
-        PresetOrange => ("Orange", "Naranja"),
-        PresetGreen => ("Green", "Verde"),
-        PresetBlue => ("Blue", "Azul"),
-        PresetViolet => ("Violet", "Violeta"),
-        Effect => ("Effect", "Efecto"),
-        Speed => ("Speed", "Velocidad"),
-        Profile => ("Profile", "Perfil"),
-        Saturation => ("Saturation", "Saturación"),
-        Smoothing => ("Smoothing", "Suavizado"),
-        Balanced => ("Balanced", "Equilibrado"),
-        Vivid => ("Vivid", "Vívido"),
-        Cinema => ("Cinema", "Cine"),
-        EffectRainbowUp => ("Rainbow up", "Arcoíris ascendente"),
-        EffectFire => ("Fire", "Fuego"),
-        EffectChase => ("Chase", "Persecución"),
-        EffectPulseFlash => ("Pulse flash", "Pulso destellante"),
-        FlashWarning => (
-            "This effect may flash. No light is driven in this preview.",
-            "Este efecto puede destellar. Ninguna luz se controla en esta vista previa.",
-        ),
-        SimulatedPreview => ("Simulated preview", "Vista previa simulada"),
-        NoCaptureNote => (
-            "No screen capture is running; ambient color is illustrative.",
-            "No hay captura de pantalla activa; el color ambiental es ilustrativo.",
-        ),
-        ApplyToAll => ("Apply to all", "Aplicar a todas"),
-        AppliedToAll => (
-            "Applied to all eligible lights.",
-            "Aplicado a todas las luces compatibles.",
-        ),
-        ApplySkipped => (
-            "Skipped lights without a screen (Ambilight needs a screen).",
-            "Se omitieron las luces sin pantalla (Ambilight necesita una pantalla).",
-        ),
-        ShortcutsHint => (
-            "Keys: 1–3 select · P power · L language · A apply to all",
-            "Teclas: 1–3 seleccionar · P encender/apagar · L idioma · A aplicar a todas",
-        ),
-    };
-    if language == English {
-        english
-    } else {
-        spanish
-    }
+    i18n::translate(language, key.key())
 }
 
 /// Physical screen a light is assigned to.
@@ -297,20 +347,29 @@ impl LightState {
     /// Card summary shown in the overview, localized.
     pub fn mode_summary(&self, language: Language) -> String {
         match self.mode {
-            Mode::Fixed => format!(
-                "{}: {}",
-                text(language, Tx::FixedColor),
-                rgb_hex(self.fixed.color)
+            Mode::Fixed => {
+                let color = rgb_hex(self.fixed.color);
+                format_tx(
+                    language,
+                    Tx::ModeFixed,
+                    &[("label", text(language, Tx::FixedColor)), ("value", &color)],
+                )
+            }
+            Mode::Effect => format_tx(
+                language,
+                Tx::ModeEffect,
+                &[
+                    ("label", text(language, Tx::Effect)),
+                    ("value", effect_name(language, self.effect.effect)),
+                ],
             ),
-            Mode::Effect => format!(
-                "{}: {}",
-                text(language, Tx::Effect),
-                effect_name(language, self.effect.effect)
-            ),
-            Mode::Ambilight => format!(
-                "{} · {}",
-                text(language, Tx::Ambilight),
-                profile_name(language, self.ambilight.profile)
+            Mode::Ambilight => format_tx(
+                language,
+                Tx::ModeAmbilight,
+                &[
+                    ("label", text(language, Tx::Ambilight)),
+                    ("value", profile_name(language, self.ambilight.profile)),
+                ],
             ),
         }
     }
@@ -521,14 +580,16 @@ impl PreviewApp {
                 let Some(light) = self.lights.get(index) else {
                     return String::new();
                 };
-                format!(
-                    "{}: {}",
-                    monitor_title(light.monitor, language),
-                    if enabled {
-                        text(language, Tx::On)
-                    } else {
-                        text(language, Tx::Off)
-                    }
+                let light_title = monitor_title(light.monitor, language);
+                let state = if enabled {
+                    text(language, Tx::On)
+                } else {
+                    text(language, Tx::Off)
+                };
+                format_tx(
+                    language,
+                    Tx::StatusPower,
+                    &[("light", &light_title), ("state", state)],
                 )
             }
             Some(Status::Applied(outcome)) => {
@@ -542,11 +603,16 @@ impl PreviewApp {
                 let Some(light) = self.lights.get(self.selected) else {
                     return String::new();
                 };
-                format!(
-                    "{}: {} · {}",
-                    text(language, Tx::Selected),
-                    monitor_title(light.monitor, language),
-                    light.mode_summary(language)
+                let light_title = monitor_title(light.monitor, language);
+                let mode_summary = light.mode_summary(language);
+                format_tx(
+                    language,
+                    Tx::StatusSelected,
+                    &[
+                        ("selected", text(language, Tx::Selected)),
+                        ("light", &light_title),
+                        ("mode", &mode_summary),
+                    ],
                 )
             }
         }
@@ -679,11 +745,15 @@ impl PreviewApp {
                         changed = true;
                     }
                 } else {
-                    response.on_disabled_hover_text(format!(
-                        "{}: {}",
-                        t(Tx::Ambilight),
-                        t(Tx::NoScreen)
-                    ));
+                    let hint = format_tx(
+                        language,
+                        Tx::DisabledAmbilightHint,
+                        &[
+                            ("ambilight", t(Tx::Ambilight)),
+                            ("no_screen", t(Tx::NoScreen)),
+                        ],
+                    );
+                    response.on_disabled_hover_text(hint);
                 }
             }
         });
@@ -806,10 +876,11 @@ impl PreviewApp {
                                 changed |= response.changed();
                                 ui.end_row();
                                 ui.label(RichText::new(t(Tx::Smoothing)).strong().color(TEXT));
+                                let milliseconds = text(language, Tx::UnitMilliseconds);
                                 let response = ui.add(
                                     egui::Slider::new(&mut light.ambilight.smoothing_ms, 0..=3000)
                                         .step_by(50.0)
-                                        .suffix(" ms"),
+                                        .suffix(format!(" {milliseconds}")),
                                 );
                                 focus_ring(ui, &response);
                                 changed |= response.changed();
@@ -864,10 +935,17 @@ impl PreviewApp {
                     .size(15.0)
                     .color(TEXT),
             );
-            ui.label(
-                RichText::new(format!("{}: {}%", t(Tx::Brightness), light.brightness()))
-                    .color(TEXT_SECONDARY),
+            let brightness_value = light.brightness().to_string();
+            let brightness_label = format_tx(
+                language,
+                Tx::BrightnessValue,
+                &[
+                    ("label", t(Tx::Brightness)),
+                    ("value", &brightness_value),
+                    ("percent", t(Tx::UnitPercent)),
+                ],
             );
+            ui.label(RichText::new(brightness_label).color(TEXT_SECONDARY));
             if !light.enabled {
                 ui.label(RichText::new(t(Tx::Off)).strong().color(TEXT_MUTED));
             }
@@ -1018,7 +1096,7 @@ impl PreviewApp {
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(
-                        RichText::new("melk-led-sync")
+                        RichText::new(t(Tx::AppName))
                             .size(20.0)
                             .strong()
                             .color(TEXT),
@@ -1032,41 +1110,22 @@ impl PreviewApp {
                             .background_color(Color32::from_rgb(58, 44, 20)),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.allocate_ui_with_layout(
-                            egui::vec2(174.0, 30.0),
-                            egui::Layout::left_to_right(egui::Align::Center),
-                            |ui| {
-                                let mut selected_language = self.language;
-                                for (value, label) in [
-                                    (Language::English, "English"),
-                                    (Language::Spanish, "Español"),
-                                ] {
-                                    let selected = selected_language == value;
-                                    let button = egui::Button::new(
-                                        RichText::new(label).strong().color(if selected {
-                                            Color32::WHITE
-                                        } else {
-                                            TEXT_SECONDARY
-                                        }),
-                                    )
-                                    .fill(if selected { ACCENT_DARK } else { SURFACE })
-                                    .stroke(Stroke::new(
-                                        1.0,
-                                        if selected { ACCENT } else { BORDER },
-                                    ))
-                                    .corner_radius(8)
-                                    .min_size(egui::vec2(82.0, 30.0));
-                                    let response = ui.add(button);
-                                    focus_ring(ui, &response);
-                                    if response.clicked() && selected_language != value {
-                                        selected_language = value;
-                                    }
-                                }
-                                if selected_language != self.language {
-                                    self.language = selected_language;
-                                }
+                        if let Some(choice) = i18n::language_picker(
+                            ui,
+                            self.language,
+                            i18n::LanguagePickerStyle {
+                                text: TEXT_SECONDARY,
+                                selected_text: Color32::WHITE,
+                                surface: SURFACE,
+                                accent_bg: ACCENT_DARK,
+                                accent: ACCENT,
+                                border: BORDER,
+                                focus: FOCUS,
+                                button_size: egui::vec2(82.0, 30.0),
                             },
-                        );
+                        ) {
+                            self.language = choice;
+                        }
                     });
                 });
                 ui.add_space(2.0);
@@ -1192,6 +1251,7 @@ fn theme_visuals() -> egui::Visuals {
 }
 
 fn apply_theme(ctx: &egui::Context) {
+    fonts::install_system_fallback(ctx);
     ctx.set_theme(egui::Theme::Dark);
     ctx.all_styles_mut(|style| {
         style.visuals = theme_visuals();
@@ -1270,11 +1330,16 @@ fn rgb_hex(rgb: [u8; 3]) -> String {
 }
 
 fn monitor_title(monitor: Option<Monitor>, language: Language) -> String {
-    match monitor {
-        Some(Monitor::Left) => format!("1 · {}", text(language, Tx::MonitorLeft)),
-        Some(Monitor::Right) => format!("2 · {}", text(language, Tx::MonitorRight)),
-        None => text(language, Tx::NoScreen).to_owned(),
-    }
+    let (index, label) = match monitor {
+        Some(Monitor::Left) => ("1", text(language, Tx::MonitorLeft)),
+        Some(Monitor::Right) => ("2", text(language, Tx::MonitorRight)),
+        None => return text(language, Tx::NoScreen).to_owned(),
+    };
+    format_tx(
+        language,
+        Tx::IndexedTitle,
+        &[("index", index), ("label", label)],
+    )
 }
 
 fn effect_name(language: Language, effect: Effect) -> &'static str {
@@ -1321,7 +1386,7 @@ pub fn run(language: Language) -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "melk-led-sync — Preview demo",
+        text(language, Tx::WindowTitle),
         options,
         Box::new(move |_cc| Ok(Box::new(PreviewApp::new(language)))),
     )
