@@ -1,11 +1,11 @@
-# PRD — Halo Sync (working title)
+# PRD — melk-led-sync
 
 Bluetooth LED lighting with fixed colors, built-in MELK effects and ambilight, using one light per monitor. Written in Rust: first for Linux, then for Windows.
 
 - **Date:** 2026-12-20
-- **Status:** Draft v4 (full specification, revised after five specialist reviews; no code written)
+- **Status:** Draft v4 (full specification, revised after five specialist reviews; first M1 protocol slice implemented)
 - **Language:** Rust, one workspace for both systems
-- **License:** MIT (proposed)
+- **License:** MIT
 
 | Phase | Version | Platform | Delivered as |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Bluetooth LED lighting with fixed colors, built-in MELK effects and ambilight, u
 
 ## 1. Summary
 
-Halo Sync controls the Bluetooth LED light assigned to each monitor. Every light can be in one of three modes:
+melk-led-sync controls the Bluetooth LED light assigned to each monitor. Every light can be in one of three modes:
 
 1. **Fixed color** — one color chosen by the user.
 2. **MELK effects** — the animations built into the light itself.
@@ -431,7 +431,7 @@ Writes never fail when a light falls behind; they queue silently, inside BlueZ, 
 ### 9.3 Conflicts
 
 - A light connected to a phone cannot be found, which looks the same as having no power. The message covers both causes.
-- On Linux, another app on the same computer shares the connection and can also write to the light. If the light was already connected when Halo Sync started, the app says so.
+- On Linux, another app on the same computer shares the connection and can also write to the light. If the light was already connected when melk-led-sync started, the app says so.
 
 ### 9.4 Command sequences
 
@@ -545,7 +545,7 @@ Default size 900x640, minimum 720x520. It follows the system light or dark theme
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│ Halo Sync                         [All off]  [Pause]  [⚙]     │
+│ melk-led-sync                     [All off]  [Pause]  [⚙]     │
 ├───────────────────────────────────────────────────────────────┤
 │   ┌───────────────────┐   ┌───────────────────┐               │
 │   │ 1 · Left          │   │ 2 · Right         │               │
@@ -611,7 +611,7 @@ Pause ambilight
 Turn all off / Turn all on
 Assign controllers to screens…
 ─────────────
-Open Halo Sync
+Open melk-led-sync
 Quit
 ```
 
@@ -635,26 +635,26 @@ The color and effect submenus list favorites. The icon has four states: active, 
 
 | Command | Result |
 |---|---|
-| `halo` | Open the window, or bring the open one to the front |
-| `halo run` | Start the background engine attached to the terminal, with logs; Ctrl+C stops it |
-| `halo quit` | Stop the app and apply the exit action |
-| `halo monitors` | List monitors with number, connector, size and assigned light |
-| `halo scan [--seconds 10]` | List compatible lights nearby |
-| `halo identify <light>` | Blink one light |
-| `halo link <monitor> <light> [--move]` | Assign a light; `--move` is required if it is already assigned |
-| `halo swap <monitor> <monitor>` | Swap the lights of two monitors |
-| `halo unlink <monitor>` | Remove the assignment |
-| `halo alias <light> <name>` | Name a light |
-| `halo color <target> <color>` | Fixed color mode: `#rrggbb` or a preset name |
-| `halo effect <target> <name or number> [--speed 0-100]` | MELK effect mode |
-| `halo effects [filter]` | List effects |
-| `halo ambilight <target> [--profile balanced, vivid or cinema]` | Ambilight mode |
-| `halo brightness <target> <0-100>` | Brightness of the active mode |
-| `halo on <target>` / `halo off <target>` | Power, keeping the mode |
-| `halo pause` / `halo resume` | Ambilight on all lights |
-| `halo status` | State of every light |
+| `melk-led-sync` | Open the window, or bring the open one to the front |
+| `melk-led-sync run` | Start the background engine attached to the terminal, with logs; Ctrl+C stops it |
+| `melk-led-sync quit` | Stop the app and apply the exit action |
+| `melk-led-sync monitors` | List monitors with number, connector, size and assigned light |
+| `melk-led-sync scan [--seconds 10]` | List compatible lights nearby |
+| `melk-led-sync identify <light>` | Blink one light |
+| `melk-led-sync link <monitor> <light> [--move]` | Assign a light; `--move` is required if it is already assigned |
+| `melk-led-sync swap <monitor> <monitor>` | Swap the lights of two monitors |
+| `melk-led-sync unlink <monitor>` | Remove the assignment |
+| `melk-led-sync alias <light> <name>` | Name a light |
+| `melk-led-sync color <target> <color>` | Fixed color mode: `#rrggbb` or a preset name |
+| `melk-led-sync effect <target> <name or number> [--speed 0-100]` | MELK effect mode |
+| `melk-led-sync effects [filter]` | List effects |
+| `melk-led-sync ambilight <target> [--profile balanced, vivid or cinema]` | Ambilight mode |
+| `melk-led-sync brightness <target> <0-100>` | Brightness of the active mode |
+| `melk-led-sync on <target>` / `melk-led-sync off <target>` | Power, keeping the mode |
+| `melk-led-sync pause` / `melk-led-sync resume` | Ambilight on all lights |
+| `melk-led-sync status` | State of every light |
 
-- `<monitor>`: the number shown by `halo monitors`, or a connector name on Linux. Number 1 is the primary monitor; the rest go from left to right, then top to bottom.
+- `<monitor>`: the number shown by `melk-led-sync monitors`, or a connector name on Linux. Number 1 is the primary monitor; the rest go from left to right, then top to bottom.
 - `<light>`: an address or alias.
 - `<target>`: a monitor, a light, or `all`.
 - If the engine is not running, commands that need it start it in the background. `effects` and `status` do not.
@@ -672,7 +672,7 @@ The color and effect submenus list favorites. The icon has four states: active, 
 | 5 | Conflict, such as a light that is already assigned |
 | 6 | Confirmation needed, as for an effect that may flash |
 
-Example of `halo status --json`. `connector` is present only on Linux.
+Example of `melk-led-sync status --json`. `connector` is present only on Linux.
 
 ```json
 {
@@ -701,7 +701,7 @@ The window and the command line talk to the engine through the same local channe
 
 | | Linux | Windows (phase 2) |
 |---|---|---|
-| Channel | Socket `$XDG_RUNTIME_DIR/halo-sync/control.sock`, in a directory with mode 0700 | Named pipe limited to the user's session, rejecting remote clients |
+| Channel | Socket `$XDG_RUNTIME_DIR/melk-led-sync/control.sock`, in a directory with mode 0700 | Named pipe limited to the user's session, rejecting remote clients |
 | Single instance | Exclusive lock on a file in the same directory | Exclusive lock on a file in the local data folder |
 
 | Kind | Members |
@@ -716,7 +716,7 @@ The window and the command line talk to the engine through the same local channe
 
 ## 11. Configuration
 
-Stored in `~/.config/halo-sync/config.toml` on Linux and `%LOCALAPPDATA%\Halo Sync\config.toml` on Windows. This is an example, not the defaults:
+Stored in `~/.config/melk-led-sync/config.toml` on Linux and `%LOCALAPPDATA%\melk-led-sync\config.toml` on Windows. This is an example, not the defaults:
 
 ```toml
 version = 1
@@ -820,28 +820,28 @@ Two programs, the same on both systems:
 
 | Program | Role |
 |---|---|
-| `halo` | Command line |
-| `halo-sync` | `--background`: the **engine**, one per user, which owns Bluetooth, capture, tray and configuration. Without options: the **window**, a separate process that ends when closed. |
+| `melk-led-sync` | Command line |
+| `melk-led-sync-app` | `--background`: the **engine**, one per user, which owns Bluetooth, capture, tray and configuration. Without options: the **window**, a separate process that ends when closed. |
 
 A failure in the window never affects the lights. Windows needs the separation anyway, because one program cannot behave well both as a console command and as a desktop app.
 
 ```
-halo (command line) ─┐
-                     ├─ local channel ─ engine ─┬─ capture ─ pipeline ─┐
-halo-sync (window) ──┘                          ├─ supervisor ─────────┼─ task, light A
-                                                └─ tray                └─ task, light B
+melk-led-sync (command line) ─┐
+                              ├─ local channel ─ engine ─┬─ capture ─ pipeline ─┐
+melk-led-sync-app (window) ───┘                           ├─ supervisor ─────────┼─ task, light A
+                                                          └─ tray                └─ task, light B
 ```
 
 | Crate | Responsibility | System-specific code |
 |---|---|---|
-| `halo-core` | Pipeline, flash limiter, precedence, link rules, configuration, protocol encoding. No input or output. | No |
-| `halo-ipc` | Messages, client and server | Only the socket or pipe |
-| `halo-ble` | `Light` and `BluetoothControl` traits and their implementation | Yes |
-| `halo-capture` | `ScreenSource` trait; modules `x11`, later `portal` and `windows` | Yes |
-| `halo-platform` | System events, tray, autostart, paths, notifications | Yes |
-| `halo-engine` | Supervisor and light tasks; uses only the traits | No |
-| `halo-ui` | Window; uses only `halo-ipc` and `halo-core` | No |
-| `halo-app` | The two programs | Only at startup |
+| `melk-led-sync-core` | Pipeline, flash limiter, precedence, link rules, configuration, protocol encoding. No input or output. | No |
+| `melk-led-sync-ipc` | Messages, client and server | Only the socket or pipe |
+| `melk-led-sync-ble` | `Light` and `BluetoothControl` traits and their implementation | Yes |
+| `melk-led-sync-capture` | `ScreenSource` trait; modules `x11`, later `portal` and `windows` | Yes |
+| `melk-led-sync-platform` | System events, tray, autostart, paths, notifications | Yes |
+| `melk-led-sync-engine` | Supervisor and light tasks; uses only the traits | No |
+| `melk-led-sync-ui` | Window; uses only `melk-led-sync-ipc` and `melk-led-sync-core` | No |
+| `melk-led-sync-app` | The two programs | Only at startup |
 
 ### 12.2 Runtime model
 
@@ -898,7 +898,7 @@ Engineering rules:
 - System-specific code is allowed only in the crates marked in 12.1, selected by target and not by Cargo features.
 - From the first commit, the shared crates must also compile for Windows. This is a compile check only; nothing is tested there until phase 2.
 - Minimum Rust version 1.95, set by `eframe`. Releases use a pinned version.
-- `unsafe` is forbidden except in `halo-capture` and `halo-platform`, where each use explains why it is sound.
+- `unsafe` is forbidden except in `melk-led-sync-capture` and `melk-led-sync-platform`, where each use explains why it is sound.
 - Errors are classed as retryable, needing the user, or fatal. No `unwrap` outside tests.
 - `cargo-deny` checks licenses and known vulnerabilities. Both packages include the licenses of third-party code.
 
@@ -922,16 +922,16 @@ Engineering rules:
 
 | Item | Location or rule |
 |---|---|
-| Programs | `/usr/bin/halo`, `/usr/bin/halo-sync` |
+| Programs | `/usr/bin/melk-led-sync`, `/usr/bin/melk-led-sync-app` |
 | Menu entry, icons | `/usr/share/applications/<app-id>.desktop`, `/usr/share/icons/hicolor/` |
 | Store metadata | `/usr/share/metainfo/<app-id>.metainfo.xml` |
 | Help | Manual pages, and completions for bash, zsh and fish, generated from the command definitions |
-| Licenses | `/usr/share/doc/halo-sync/` |
+| Licenses | `/usr/share/doc/melk-led-sync/` |
 | Start on login | `~/.config/autostart/<app-id>.desktop`, with `TryExec` so that it does nothing after uninstalling |
-| Log | `~/.local/state/halo-sync/`, 3 files of up to 2 MB |
+| Log | `~/.local/state/melk-led-sync/`, 3 files of up to 2 MB |
 | Installation scripts | None. No system service, group or device rule. |
 
-- **Application ID:** one identifier for the menu entry, icon, metadata and portal, such as `io.github.<owner>.HaloSync`. It must be fixed before the first install, because changing it later breaks start-on-login and saved permissions.
+- **Application ID:** one identifier for the menu entry, icon, metadata and portal, such as `io.github.<owner>.MelkLedSync`. It must be fixed before the first install, because changing it later breaks start-on-login and saved permissions.
 - **Build:** `cargo-deb`, in a Debian 12 container (glibc 2.36), so one package covers every supported system.
 - **Supported:** Debian 12 and 13, Ubuntu 24.04 and 26.04, Linux Mint 22 and 27; `amd64` only. If the v1.1 libraries do not build on Debian 12, the base moves to Ubuntu 24.04.
 - **Dependencies:** linked libraries are detected automatically. The window also loads some at run time, which must be declared by hand:
@@ -946,7 +946,7 @@ Depends: $auto, bluez (>= 5.66), libegl1, libgl1, libxkbcommon0,
 - **Updates:** after an upgrade, the running engine notices and offers to restart. New versions are published as files with checksums. An APT repository is considered once releases are regular.
 - **Removal** keeps the user's configuration.
 
-Logs on both systems hold states, errors and timings, never screen content or colors over time. `HALO_LOG=debug` adds detail.
+Logs on both systems hold states, errors and timings, never screen content or colors over time. `MELK_LED_SYNC_LOG=debug` adds detail.
 
 ## 13. Windows (phase 2)
 
@@ -960,7 +960,7 @@ Phase 2 starts when v1.0 is in daily use on Linux. It is developed on Windows an
 | Best effort | Windows 10 22H2, until October 2027 |
 | Not tested | ARM64 |
 | New code | Capture, system events, autostart and paths, pipe security, Bluetooth power, installer |
-| Unchanged | `halo-core`, `halo-engine`, `halo-ui`, messages and commands |
+| Unchanged | `melk-led-sync-core`, `melk-led-sync-engine`, `melk-led-sync-ui`, messages and commands |
 
 ### 13.2 Capture
 
@@ -1008,7 +1008,7 @@ Monitors are identified by EDID and device path. Names such as `\\.\DISPLAY1` ar
 | Item | Decision |
 |---|---|
 | Installer | Inno Setup, per user, without administrator rights |
-| Configuration and logs | `%LOCALAPPDATA%\Halo Sync\` |
+| Configuration and logs | `%LOCALAPPDATA%\melk-led-sync\` |
 | Start on login | The user's `Run` registry key; never recreated if the user disables it |
 | Update | Asks the engine to quit, replaces the files, starts it again |
 | Uninstall | Quits, removes start-on-login and keeps the configuration |
@@ -1135,7 +1135,7 @@ None of these blocks M1, except the application ID, which is needed before the f
 | Decision | Proposal | Needed by |
 |---|---|---|
 | Personal use or distribution to others | Design for both; decide before paying for signing | M5 |
-| Product name and application ID | "Halo Sync" is provisional; check for conflicts | First install |
+| Product name and application ID | Project name is `melk-led-sync`; check the application ID for conflicts | First install |
 | "Ambilight" as a label | Keep it for personal use; check trademark use before publishing | M5 |
 | Wayland (M6) before or after Windows | Before, if others will use the Linux version | M5 |
 | License | MIT; add the license file before the first code | M1 |

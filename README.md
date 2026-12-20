@@ -1,4 +1,4 @@
-# Halo Sync — MELK / ELK-BLEDOM LED control with ambilight
+# melk-led-sync — MELK / ELK-BLEDOM LED control with ambilight
 
 Control inexpensive Bluetooth LED strips from your PC, with **one light per monitor**. An alternative to the Magic Lantern phone app for lights that show up as `MELK-…` or `ELK-BLEDOM` over Bluetooth.
 
