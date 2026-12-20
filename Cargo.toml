@@ -4,6 +4,7 @@ members = [
     "crates/melk-led-sync-core",
     "crates/melk-led-sync-engine",
     "crates/melk-led-sync-ipc",
+    "crates/melk-led-sync-app",
     "crates/melk-led-sync-ui",
 ]
 resolver = "3"

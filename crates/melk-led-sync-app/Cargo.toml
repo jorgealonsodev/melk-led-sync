@@ -1,0 +1,18 @@
+[package]
+name = "melk-led-sync-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "melk-led-sync-app"
+path = "src/main.rs"
+
+[dependencies]
+melk-led-sync-engine = { path = "../melk-led-sync-engine" }
+melk-led-sync-ui = { path = "../melk-led-sync-ui" }
+
+[dev-dependencies]
+melk-led-sync-ipc = { path = "../melk-led-sync-ipc" }

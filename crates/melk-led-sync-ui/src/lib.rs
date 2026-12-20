@@ -6,6 +6,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod live;
+
 use eframe::egui::{self, Color32, RichText, Stroke};
 
 /// Interface language. Spanish and English are supported (PRD §10.1).

@@ -8,3 +8,7 @@ authors.workspace = true
 
 [dependencies]
 eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+melk-led-sync-ipc = { path = "../melk-led-sync-ipc" }
+
+[dev-dependencies]
+melk-led-sync-engine = { path = "../melk-led-sync-engine" }

@@ -2,11 +2,49 @@
 
 Control inexpensive Bluetooth LED strips from your PC, with **one light per monitor**. An alternative to the Magic Lantern phone app for lights that show up as `MELK-…` or `ELK-BLEDOM` over Bluetooth.
 
-> **Status: in design.** The native preview below is runnable today; it drives no Bluetooth hardware and captures no screen. A bounded read-only BLE scan example is also available. The full specification is in [PRD.md](PRD.md).
+> **Status: initial live manual control on Linux.** `melk-led-sync-app` controls supported lights through the local engine over IPC. The native preview demo remains separate and drives no Bluetooth hardware. A bounded read-only BLE scan example is also available. The full specification is in [PRD.md](PRD.md).
 
-## Run the native preview
+## Run the live app (Linux manual control)
 
-The first milestone is a local preview of the interface for two monitor lights and one unassigned light. It needs a Linux desktop with X11 or Wayland and working OpenGL (the preview uses eframe/glow) and the Rust toolchain from the workspace `rust-version`.
+The live window is the native Linux app. It needs a Linux desktop with X11 or Wayland and working OpenGL (eframe/glow), the Rust toolchain from the workspace `rust-version`, and `XDG_RUNTIME_DIR` from the desktop session.
+
+```sh
+cargo run --release -p melk-led-sync-app
+```
+
+For development, `cargo run -p melk-led-sync-app` is enough.
+
+- **What it does:** talks only to the local engine over `$XDG_RUNTIME_DIR/melk-led-sync/control.sock`. Every explicit operation uses a fresh IPC connection with a 25 s timeout; no write is retried. If no engine answers, the window starts `current_exe --background` once and waits up to 5 s on the private directory. Starting the window reads engine state but never scans or writes automatically.
+- **Search and select:** press *Search* (or `S`) to scan nearby lights explicitly. Results show name, address, signal and an *Untested* label for models other than `MELK-OF10`. Only supported, unambiguous lights can be selected and controlled. A rescan clears a stale selection or pending confirmation.
+- **Explicit actions:** power, *Apply color* (color picker, hex field or 12 presets), *Apply brightness*, and *Apply effect* (effect number 1–220, speed and brightness) are explicit actions. Editing controls never writes. Sending any effect always shows a flash warning and requires confirmation (`Y` or *Confirm effect*); `Esc` or *Cancel* sends nothing.
+- **Truthful feedback:** an accepted change is reported as sent only when the engine confirms the light received it. A change saved while a light is off says it will apply when the light is on. Uncertain or failed writes are reported as not confirmed and are never retried automatically. Turning a light on after *Off* without a remembered mode applies the visible fixed color at the shown brightness instead of a full-brightness flash.
+- **Interface:** default window 900x640, minimum 720x520, follows the system light or dark theme, and renders in English or Spanish automatically from the locale. Use the English/Español buttons or press `L`. State is shown in text as well as color, with visible focus rings and high-contrast palettes.
+- **Keyboard:** `Tab`/`Shift+Tab` move focus and `Enter`/`Space` activate controls. Shortcuts: `S` search, `1`–`9` select a listed light, `P` toggle power, `C` apply color, `B` apply brightness, `E` request effect confirmation, `Y` confirm, `Esc` cancel, `L` switch language.
+- **Scope:** initial manual control only: power, fixed color, brightness and MELK effect for `MELK-OF10`. Ambilight, monitor assignment, persistence, tray, notifications and the full planned command line are not part of this window yet. Lights without a supported model are shown as untested and cannot be controlled.
+
+### Stop the app and engine
+
+- Closing the window stops only the window. A background engine that is already running stays available for the next window.
+- To run the engine in a terminal and stop it with `Ctrl+C`:
+
+```sh
+cargo run -p melk-led-sync-app -- --background
+```
+
+- If the window started an engine in the background, stop that process by PID (for example after `pgrep -af melk-led-sync-app`) or re-run the binary with `--background` in a terminal. The engine releases its socket and single-instance lock when it exits.
+
+### Automated live checks (fake backend only)
+
+The live tests use `engine::serve` with a fake `Backend` in an isolated temporary `XDG_RUNTIME_DIR`; they never touch Bluetooth hardware or run a real scan or hardware write. They cover explicit scan/selection, explicit actions, effect confirmation, power-on after off without a remembered mode, stale targets, no write retries, keyboard shortcuts, and an Xvfb screenshot of the live window.
+
+```sh
+cargo test -p melk-led-sync-ui --test live
+cargo test -p melk-led-sync-app --test live_app
+```
+
+## Run the native preview demo
+
+The preview demo is a separate local-only window for two monitor lights and one unassigned light. It needs a Linux desktop with X11 or Wayland and working OpenGL (the preview uses eframe/glow) and the Rust toolchain from the workspace `rust-version`.
 
 ```sh
 cargo run --release -p melk-led-sync-ui
