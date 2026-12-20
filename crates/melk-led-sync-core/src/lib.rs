@@ -6,3 +6,4 @@
 #![forbid(unsafe_code)]
 
 pub mod melk_of10;
+pub mod sequence;
