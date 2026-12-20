@@ -1,5 +1,9 @@
 [workspace]
-members = ["crates/melk-led-sync-core", "crates/melk-led-sync-ui"]
+members = [
+    "crates/melk-led-sync-ble",
+    "crates/melk-led-sync-core",
+    "crates/melk-led-sync-ui",
+]
 resolver = "3"
 
 [workspace.package]
