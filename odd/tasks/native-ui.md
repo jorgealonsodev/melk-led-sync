@@ -8,7 +8,7 @@ PRD.md §§10.1–10.2,12 — initial interactive preview without real Bluetooth
 
 ## Tasks
 - T1 — S1-S2: Native Rust window and interactive per-light preview including mode and brightness, with tests — worker, committed b250a07; functional checks: slice boundary 1268 authored lines, 20 tests + Xvfb.
-- T2 — S3: Visual and keyboard UX verification and refinements with launch docs — worker, complete; hierarchy/contrast/responsive layout/keyboard focus and status verified by 12 UI tests, fmt/clippy and isolated Xvfb screenshots at 900x640 and 720x520.
+- T2 — S3: Visual and keyboard UX verification and refinements with launch docs — worker, committed 6a5a372; 1063 diff line slice, 23 passing tests, review approved; T3 still blocked.
 - T3 — S1: Dependency check — blocked on upstream AccessKit/AT-SPI for zbus 6; RUSTSEC-2026-0370/0371/0372 remain with no ignores.
 
 ## Log
