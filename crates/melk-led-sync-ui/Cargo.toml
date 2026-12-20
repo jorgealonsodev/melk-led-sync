@@ -1,0 +1,10 @@
+[package]
+name = "melk-led-sync-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
