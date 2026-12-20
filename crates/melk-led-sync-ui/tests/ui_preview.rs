@@ -209,6 +209,155 @@ fn mode_summaries_are_localized() {
     assert!(spare.mode_summary(Language::Spanish).contains("Color fijo"));
 }
 
+fn key_input(key: eframe::egui::Key, modifiers: eframe::egui::Modifiers) -> eframe::egui::RawInput {
+    eframe::egui::RawInput {
+        events: vec![
+            eframe::egui::Event::Key {
+                key,
+                physical_key: Some(key),
+                pressed: true,
+                repeat: false,
+                modifiers,
+            },
+            eframe::egui::Event::Key {
+                key,
+                physical_key: Some(key),
+                pressed: false,
+                repeat: false,
+                modifiers,
+            },
+        ],
+        ..Default::default()
+    }
+}
+
+fn render_key(ctx: &eframe::egui::Context, app: &mut PreviewApp, key: eframe::egui::Key) {
+    render_with(ctx, app, key_input(key, eframe::egui::Modifiers::NONE));
+}
+
+fn render_with(ctx: &eframe::egui::Context, app: &mut PreviewApp, input: eframe::egui::RawInput) {
+    ctx.run_ui(input, |ui| app.render(ui))
+        .drop_without_applying_deltas();
+}
+
+#[test]
+fn demo_preview_colors_are_distinctive() {
+    let app = PreviewApp::new(Language::English);
+    let colors: Vec<[u8; 3]> = app.lights().iter().map(LightState::preview_rgb).collect();
+    for i in 0..colors.len() {
+        for j in (i + 1)..colors.len() {
+            let delta = [
+                f32::from(colors[i][0]) - f32::from(colors[j][0]),
+                f32::from(colors[i][1]) - f32::from(colors[j][1]),
+                f32::from(colors[i][2]) - f32::from(colors[j][2]),
+            ];
+            let distance = (delta[0] * delta[0] + delta[1] * delta[1] + delta[2] * delta[2]).sqrt();
+            assert!(
+                distance > 120.0,
+                "preview colors {i} {:?} and {j} {:?} are too similar ({distance:.1})",
+                colors[i],
+                colors[j]
+            );
+        }
+    }
+}
+
+#[test]
+fn demo_notice_does_not_repeat_the_badge_and_hints_are_localized() {
+    for language in [Language::English, Language::Spanish] {
+        let badge = text(language, Tx::DemoBadge);
+        let notice = text(language, Tx::DemoNotice);
+        assert!(!notice.starts_with(badge));
+    }
+    let english = text(Language::English, Tx::ShortcutsHint);
+    assert!(english.contains("1") && english.contains("P") && english.contains("L"));
+    assert!(english.contains('A') && english.contains("select"));
+    let spanish = text(Language::Spanish, Tx::ShortcutsHint);
+    assert!(spanish.contains("1") && spanish.contains('P') && spanish.contains('L'));
+    assert!(spanish.contains('A') && spanish.contains("seleccionar"));
+}
+
+#[test]
+fn keyboard_shortcuts_drive_selection_power_apply_and_language_with_status() {
+    use eframe::egui::{Key, Modifiers};
+    let ctx = eframe::egui::Context::default();
+    let mut app = PreviewApp::new(Language::English);
+
+    assert!(
+        app.status_text().contains("Left"),
+        "initial status: {}",
+        app.status_text()
+    );
+
+    render_key(&ctx, &mut app, Key::Num2);
+    assert_eq!(app.selected(), 1);
+    assert!(
+        app.status_text().contains("Right"),
+        "selected status: {}",
+        app.status_text()
+    );
+
+    render_key(&ctx, &mut app, Key::P);
+    assert!(!app.lights()[1].enabled);
+    assert!(app.lights()[0].enabled && app.lights()[2].enabled);
+    assert!(
+        app.status_text().contains("Right") && app.status_text().contains("Off"),
+        "power status: {}",
+        app.status_text()
+    );
+
+    render_key(&ctx, &mut app, Key::P);
+    assert!(app.lights()[1].enabled);
+
+    render_key(&ctx, &mut app, Key::A);
+    assert_eq!(
+        app.last_outcome(),
+        Some(ApplyOutcome {
+            applied: 2,
+            skipped_unassigned: 0
+        })
+    );
+    assert_eq!(app.lights()[0].mode, Mode::Effect);
+    assert_eq!(app.lights()[2].mode, Mode::Effect);
+    assert!(
+        app.status_text().contains("Applied"),
+        "apply status: {}",
+        app.status_text()
+    );
+
+    render_key(&ctx, &mut app, Key::L);
+    assert_eq!(app.language(), Language::Spanish);
+    assert!(
+        app.status_text().contains("Aplicado"),
+        "localized status: {}",
+        app.status_text()
+    );
+
+    render_key(&ctx, &mut app, Key::Num3);
+    assert_eq!(app.selected(), 2);
+    assert!(
+        app.status_text().contains("Sin pantalla"),
+        "selection status: {}",
+        app.status_text()
+    );
+
+    let before = app.lights()[2].enabled;
+    render_with(
+        &ctx,
+        &mut app,
+        key_input(
+            Key::P,
+            Modifiers {
+                ctrl: true,
+                command: true,
+                ..Modifiers::NONE
+            },
+        ),
+    );
+    assert_eq!(app.lights()[2].enabled, before);
+    assert_eq!(app.selected(), 2);
+}
+
 #[test]
 fn headless_render_smoke_covers_languages_and_modes() {
     let ctx = eframe::egui::Context::default();
