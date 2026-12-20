@@ -7,9 +7,10 @@ M1 bounded BLE transport before UI integration — PRD.md §§7,9,12
 
 ## Tasks
 - T1 — S1: Real `btleplug` 0.13 discovery with a runnable read-only example, tests and docs — worker, committed d4c4697; slice boundary 952 diff lines incl lock, 42 tests and two tested lights found.
-- T2 — S2: MELK-OF10 transport for planned sequences with validation and version interruption, tested with a fake light, no physical writes — worker, in progress.
+- T2 — S2: MELK-OF10 transport for planned sequences with validation and version interruption, tested with a fake light, no physical writes — worker, committed 994f9fc; 814 diff line slice, approved, 53 tests passed incl 11 fake-only transport tests, no physical writes, upstream dependency advisories still present.
 
 ## Log
 - L1: haz lo que consideres mas optimo
 - L2: baseline 33d8e46; existing AccessKit cargo deny issues remain separate.
 - L3: T1 d4c4697 slice boundary 952 diff lines incl lock, 42 tests and two tested lights found; T2 in progress.
+- L4: T2 994f9fc slice boundary 814 diff lines, approved, 53 tests passed incl 11 fake-only transport tests, no physical writes, upstream dependency advisories still present.
