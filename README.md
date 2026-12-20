@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/brand/melk-led-sync.svg" alt="melk-led-sync app icon: folded LED ribbon forming a bold M in cyan, violet and pink on a rounded near-black indigo tile" width="128">
+</p>
+
 # melk-led-sync — MELK / ELK-BLEDOM LED control with ambilight
 
 Control inexpensive Bluetooth LED strips from your PC, with **one light per monitor**. An alternative to the Magic Lantern phone app for lights that show up as `MELK-…` or `ELK-BLEDOM` over Bluetooth.
@@ -18,8 +22,8 @@ For development, `cargo run -p melk-led-sync-app` is enough.
 - **Search and select:** press *Search* (or `S`) to scan nearby lights explicitly. Results show name, address, signal and an *Untested* label for models other than `MELK-OF10`. Only supported, unambiguous lights can be selected and controlled. A rescan clears a stale selection or pending confirmation.
 - **Explicit actions:** power, *Apply color* (color picker, hex field or 12 presets), *Apply brightness*, and *Apply effect* (effect number 1–220, speed and brightness) are explicit actions. Editing controls never writes. Sending any effect always shows a flash warning and requires confirmation (`Y` or *Confirm effect*); `Esc` or *Cancel* sends nothing.
 - **Truthful feedback:** an accepted change is reported as sent only when the engine confirms the light received it. A change saved while a light is off says it will apply when the light is on. Uncertain or failed writes are reported as not confirmed and are never retried automatically. Turning a light on after *Off* without a remembered mode applies the visible fixed color at the shown brightness instead of a full-brightness flash.
-- **Interface:** default window 900x640, minimum 720x520, follows the system light or dark theme, and renders in English or Spanish automatically from the locale. Use the English/Español buttons or press `L`. State is shown in text as well as color, with visible focus rings and high-contrast palettes.
-- **Keyboard:** `Tab`/`Shift+Tab` move focus and `Enter`/`Space` activate controls. Shortcuts: `S` search, `1`–`9` select a listed light, `P` toggle power, `C` apply color, `B` apply brightness, `E` request effect confirmation, `Y` confirm, `Esc` cancel, `L` switch language.
+- **Interface:** default window 900x640, minimum 720x520, follows the system light or dark theme, and renders in English, Spanish, Portuguese (Brazil), French, German, Italian, Russian, Simplified Chinese, Japanese or Korean. The compact picker labels every language in its own native name; press `L` to cycle through the same list. Startup follows `LC_ALL`, `LC_MESSAGES`, then `LANG`, ignoring empty values, and falls back to English for unknown locales. If the Linux system has Noto Sans CJK installed, it is used as an optional fallback font for Chinese, Japanese and Korean; no fonts are bundled or downloaded. State is shown in text as well as color, with visible focus rings and high-contrast palettes.
+- **Keyboard:** `Tab`/`Shift+Tab` move focus and `Enter`/`Space` activate controls. Shortcuts: `S` search, `1`–`9` select a listed light, `P` toggle power, `C` apply color, `B` apply brightness, `E` request effect confirmation, `Y` confirm, `Esc` cancel, `L` cycle language.
 - **Scope:** initial manual control only: power, fixed color, brightness and MELK effect for `MELK-OF10`. Ambilight, monitor assignment, persistence, tray, notifications and the full planned command line are not part of this window yet. Lights without a supported model are shown as untested and cannot be controlled.
 
 ### Stop the app and engine
@@ -35,7 +39,7 @@ cargo run -p melk-led-sync-app -- --background
 
 ### Automated live checks (fake backend only)
 
-The live tests use `engine::serve` with a fake `Backend` in an isolated temporary `XDG_RUNTIME_DIR`; they never touch Bluetooth hardware or run a real scan or hardware write. They cover explicit scan/selection, explicit actions, effect confirmation, power-on after off without a remembered mode, stale targets, no write retries, keyboard shortcuts, and an Xvfb screenshot of the live window.
+The live tests use `engine::serve` with a fake `Backend` in an isolated temporary `XDG_RUNTIME_DIR`; they never touch Bluetooth hardware or run a real scan or hardware write. They cover explicit scan/selection, explicit actions, effect confirmation, power-on after off without a remembered mode, stale targets, no write retries, keyboard shortcuts, and an Xvfb screenshot of the live window. The UI suite also renders all ten locales headlessly, checks native-name picker switching without control side effects, and verifies Cyrillic and CJK glyph coverage.
 
 ```sh
 cargo test -p melk-led-sync-ui --test live
@@ -52,9 +56,9 @@ cargo run --release -p melk-led-sync-ui
 
 For development, `cargo run -p melk-led-sync-ui` is enough.
 
-- **Language:** the interface starts in Spanish for `es*` locales (`LC_ALL`, `LC_MESSAGES` or `LANG`) and English otherwise. Use the English/Español buttons or press `L`.
+- **Language:** the interface starts from `LC_ALL`, `LC_MESSAGES` or `LANG` (empty values fall through), falling back to English for unknown locales. All ten languages — English, Español, Português (Brasil), Français, Deutsch, Italiano, Русский, 简体中文, 日本語 and 한국어 — are available in the compact native-name picker; press `L` to cycle through them. CJK text uses the local system Noto Sans CJK fallback when installed; no fonts are bundled or downloaded.
 - **What it does:** independently controls per-light power, fixed color, built-in effects and Ambilight profile/saturation/smoothing, plus brightness, a live simulated preview swatch and “Apply to all”.
-- **Keyboard:** `Tab`/`Shift+Tab` move focus with a visible amber ring and `Enter`/`Space` activate controls. Shortcuts: `1`–`3` select a light, `P` toggles power, `L` switches language, `A` applies to all eligible lights. The status bar shows the current selection or last action.
+- **Keyboard:** `Tab`/`Shift+Tab` move focus with a visible amber ring and `Enter`/`Space` activate controls. Shortcuts: `1`–`3` select a light, `P` toggles power, `L` cycles language, `A` applies to all eligible lights. The status bar shows the current selection or last action.
 - **Limits:** this is a preview only. It uses no Bluetooth and no screen capture; Ambilight colors are illustrative and changes live only in this window.
 - **Headless check:** on CI or a machine without a display, run it inside Xvfb with software OpenGL, for example `LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" cargo run -p melk-led-sync-ui`.
 

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">melk-led-sync icon</title>
+  <desc id="desc">A folded LED ribbon forming a bold M in cyan, violet and pink on a rounded near-black indigo tile.</desc>
+  <defs>
+    <linearGradient id="tile-bg" x1="56" y1="36" x2="456" y2="484" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#171A3D"/>
+      <stop offset="0.48" stop-color="#0C0E24"/>
+      <stop offset="1" stop-color="#090A1A"/>
+    </linearGradient>
+    <radialGradient id="tile-glow" cx="50%" cy="47%" r="56%">
+      <stop offset="0" stop-color="#5557FF" stop-opacity="0.28"/>
+      <stop offset="0.52" stop-color="#7C3AED" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tile-sheen" x1="256" y1="20" x2="256" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="96" y1="330" x2="416" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22E6FF"/>
+      <stop offset="0.30" stop-color="#47A6FF"/>
+      <stop offset="0.55" stop-color="#9A68FF"/>
+      <stop offset="0.78" stop-color="#E857DB"/>
+      <stop offset="1" stop-color="#FF5FA8"/>
+    </linearGradient>
+    <clipPath id="ribbon-clip">
+      <path d="M160 424V271.2L256 391.2L352 271.2V424H416V88.8L256 288.8L96 88.8V424Z"/>
+    </clipPath>
+    <mask id="sync-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <rect x="72" y="344" width="112" height="9" rx="1" fill="#000000" transform="rotate(10 128 348.5)"/>
+      <rect x="328" y="344" width="112" height="9" rx="1" fill="#000000" transform="rotate(-10 384 348.5)"/>
+    </mask>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="118" fill="url(#tile-bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="118" fill="url(#tile-glow)"/>
+  <rect x="16" y="16" width="480" height="480" rx="118" fill="url(#tile-sheen)"/>
+  <rect x="17.25" y="17.25" width="477.5" height="477.5" rx="116.75" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2.5"/>
+
+  <g mask="url(#sync-cuts)">
+    <g clip-path="url(#ribbon-clip)">
+      <rect x="88" y="80" width="336" height="352" fill="url(#ribbon)"/>
+
+      <!-- Fold facets: alternating ribbon faces, light from upper left -->
+      <polygon points="96,424 96,88.8 128,180 128,424" fill="#FFFFFF" fill-opacity="0.10"/>
+      <polygon points="128,424 128,180 160,271.2 160,424" fill="#000000" fill-opacity="0.13"/>
+
+      <polygon points="96,88.8 256,288.8 256,340 128,180" fill="#000000" fill-opacity="0.12"/>
+      <polygon points="128,180 256,340 256,391.2 160,271.2" fill="#FFFFFF" fill-opacity="0.09"/>
+
+      <polygon points="256,288.8 416,88.8 384,180 256,340" fill="#FFFFFF" fill-opacity="0.09"/>
+      <polygon points="256,340 384,180 352,271.2 256,391.2" fill="#000000" fill-opacity="0.13"/>
+
+      <polygon points="352,424 352,271.2 384,180 384,424" fill="#000000" fill-opacity="0.09"/>
+      <polygon points="384,424 384,180 416,88.8 416,424" fill="#FFFFFF" fill-opacity="0.08"/>
+
+      <!-- Crisp fold creases -->
+      <path d="M96 88.8L160 271.2M256 288.8V391.2M416 88.8L352 271.2" fill="none" stroke="#070818" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- LED end caps -->
+      <rect x="106" y="411" width="44" height="6" rx="3" fill="#C9FAFF" fill-opacity="0.95"/>
+      <rect x="362" y="411" width="44" height="6" rx="3" fill="#FFD3E8" fill-opacity="0.95"/>
+    </g>
+  </g>
+</svg>

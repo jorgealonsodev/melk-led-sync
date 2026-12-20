@@ -86,6 +86,62 @@ mod tests {
     }
 
     #[test]
+    fn active_russian_and_cjk_catalogs_have_required_glyphs() {
+        let russian = crate::Language::from_locale("ru_RU.UTF-8");
+        let russian_text = crate::live::live_text(russian, crate::live::LiveTx::ThisLightShows);
+        assert!(
+            russian_text
+                .chars()
+                .any(|ch| ('\u{0400}'..='\u{04FF}').contains(&ch)),
+            "Russian catalog must be active: {russian_text:?}"
+        );
+
+        let cjk_blob = load_system_cjk_blob();
+        let ctx = egui::Context::default();
+        if let Some(blob) = cjk_blob.clone() {
+            assert!(install_cjk_blob(&ctx, Some(blob)));
+        }
+        let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            ui.label("melk-led-sync");
+        });
+        output.drop_without_applying_deltas();
+
+        for &language in crate::Language::ALL {
+            let is_cjk = matches!(
+                language,
+                crate::Language::ChineseSimplified
+                    | crate::Language::Japanese
+                    | crate::Language::Korean
+            );
+            if is_cjk && cjk_blob.is_none() {
+                continue;
+            }
+            for &key in crate::Tx::ALL {
+                let text = crate::text(language, key);
+                assert!(
+                    ctx.fonts_mut(|fonts| {
+                        fonts.has_glyphs(&egui::FontId::proportional(16.0), text)
+                    }),
+                    "{} {:?} has uncovered glyphs: {text:?}",
+                    language.code(),
+                    key
+                );
+            }
+            for &key in crate::live::LiveTx::ALL {
+                let text = crate::live::live_text(language, key);
+                assert!(
+                    ctx.fonts_mut(|fonts| {
+                        fonts.has_glyphs(&egui::FontId::proportional(16.0), text)
+                    }),
+                    "{} {:?} has uncovered glyphs: {text:?}",
+                    language.code(),
+                    key
+                );
+            }
+        }
+    }
+
+    #[test]
     fn cjk_face_uses_the_system_collection_index() {
         let blob: FontBlob = Arc::new(vec![0_u8; 4]);
         let insert = cjk_font_insert(blob);

@@ -1825,12 +1825,8 @@ impl LiveApp {
                             i18n::LanguagePickerStyle {
                                 text: p.text,
                                 selected_text: p.on_accent,
-                                surface: p.surface,
-                                accent_bg: p.accent_bg,
-                                accent: p.accent,
-                                border: p.border,
                                 focus: p.focus,
-                                button_size: egui::vec2(82.0, 32.0),
+                                width: 180.0,
                             },
                         ) {
                             language_choice = Some(choice);

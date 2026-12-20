@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc" color="#0B0D26">
+  <title id="title">melk-led-sync monochrome icon</title>
+  <desc id="desc">Single-color version of the melk-led-sync icon: a rounded tile with the folded M ribbon knocked out.</desc>
+  <defs>
+    <mask id="mono-knockout" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <path d="M160 424V271.2L256 391.2L352 271.2V424H416V88.8L256 288.8L96 88.8V424Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="118" fill="currentColor" mask="url(#mono-knockout)"/>
+</svg>

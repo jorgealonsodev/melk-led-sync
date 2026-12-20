@@ -1116,12 +1116,8 @@ impl PreviewApp {
                             i18n::LanguagePickerStyle {
                                 text: TEXT_SECONDARY,
                                 selected_text: Color32::WHITE,
-                                surface: SURFACE,
-                                accent_bg: ACCENT_DARK,
-                                accent: ACCENT,
-                                border: BORDER,
                                 focus: FOCUS,
-                                button_size: egui::vec2(82.0, 30.0),
+                                width: 180.0,
                             },
                         ) {
                             self.language = choice;

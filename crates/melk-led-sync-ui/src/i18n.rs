@@ -1,8 +1,8 @@
 //! Shared interface language selection, translation catalogs and picker.
 //!
 //! Each enabled language has one `locales/<code>.txt` file with stable named
-//! keys. To activate another language in T2, add its complete catalog file and
-//! one entry to [`supported_languages!`]; nothing else advertises it.
+//! keys. Adding a language means adding its complete catalog file and one entry
+//! to `supported_languages!`; nothing else advertises it.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -69,6 +69,54 @@ supported_languages! {
         native: "Español",
         prefixes: &["es"],
         catalog: include_str!("../locales/es.txt"),
+    },
+    PortugueseBrazil => {
+        code: "pt-BR",
+        native: "Português (Brasil)",
+        prefixes: &["pt-br", "pt"],
+        catalog: include_str!("../locales/pt-BR.txt"),
+    },
+    French => {
+        code: "fr",
+        native: "Français",
+        prefixes: &["fr"],
+        catalog: include_str!("../locales/fr.txt"),
+    },
+    German => {
+        code: "de",
+        native: "Deutsch",
+        prefixes: &["de"],
+        catalog: include_str!("../locales/de.txt"),
+    },
+    Italian => {
+        code: "it",
+        native: "Italiano",
+        prefixes: &["it"],
+        catalog: include_str!("../locales/it.txt"),
+    },
+    Russian => {
+        code: "ru",
+        native: "Русский",
+        prefixes: &["ru"],
+        catalog: include_str!("../locales/ru.txt"),
+    },
+    ChineseSimplified => {
+        code: "zh-Hans",
+        native: "简体中文",
+        prefixes: &["zh-hans", "zh-cn", "zh-sg"],
+        catalog: include_str!("../locales/zh-Hans.txt"),
+    },
+    Japanese => {
+        code: "ja",
+        native: "日本語",
+        prefixes: &["ja"],
+        catalog: include_str!("../locales/ja.txt"),
+    },
+    Korean => {
+        code: "ko",
+        native: "한국어",
+        prefixes: &["ko"],
+        catalog: include_str!("../locales/ko.txt"),
     },
 }
 
@@ -241,61 +289,42 @@ pub(crate) fn format(language: Language, key: &'static str, args: &[(&str, &str)
 pub(crate) struct LanguagePickerStyle {
     pub text: Color32,
     pub selected_text: Color32,
-    pub surface: Color32,
-    pub accent_bg: Color32,
-    pub accent: Color32,
-    pub border: Color32,
     pub focus: Color32,
-    pub button_size: egui::Vec2,
+    pub width: f32,
 }
 
-/// Renders the shared native-language selector; returns the newly chosen language.
+/// Renders the shared compact native-language selector; returns the newly chosen language.
 pub(crate) fn language_picker(
     ui: &mut egui::Ui,
     current: Language,
     style: LanguagePickerStyle,
 ) -> Option<Language> {
     let mut selected = current;
-    ui.horizontal(|ui| {
-        for &language in Language::ALL {
-            let is_selected = selected == language;
-            let button =
-                egui::Button::new(egui::RichText::new(language.native_name()).strong().color(
-                    if is_selected {
-                        style.selected_text
-                    } else {
-                        style.text
-                    },
-                ))
-                .fill(if is_selected {
-                    style.accent_bg
-                } else {
-                    style.surface
-                })
-                .stroke(Stroke::new(
-                    1.0,
-                    if is_selected {
-                        style.accent
-                    } else {
-                        style.border
-                    },
-                ))
-                .corner_radius(8)
-                .min_size(style.button_size);
-            let response = ui.add(button);
-            if response.has_focus() {
-                ui.painter().rect_stroke(
-                    response.rect.expand(2.0),
-                    9.0,
-                    Stroke::new(2.0, style.focus),
-                    egui::StrokeKind::Inside,
+    let combo = egui::ComboBox::from_id_salt("language_picker")
+        .width(style.width)
+        .height(420.0)
+        .selected_text(
+            egui::RichText::new(current.native_name())
+                .strong()
+                .color(style.selected_text),
+        )
+        .show_ui(ui, |ui| {
+            for &language in Language::ALL {
+                ui.selectable_value(
+                    &mut selected,
+                    language,
+                    egui::RichText::new(language.native_name()).color(style.text),
                 );
             }
-            if response.clicked() && selected != language {
-                selected = language;
-            }
-        }
-    });
+        });
+    if combo.response.has_focus() {
+        ui.painter().rect_stroke(
+            combo.response.rect.expand(2.0),
+            9.0,
+            Stroke::new(2.0, style.focus),
+            egui::StrokeKind::Inside,
+        );
+    }
     (selected != current).then_some(selected)
 }
 

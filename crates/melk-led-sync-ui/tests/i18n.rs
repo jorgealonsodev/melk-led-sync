@@ -63,11 +63,74 @@ fn from_pairs(pairs: &'static [(&'static str, &'static str)]) -> Language {
 
 #[test]
 fn language_metadata_lists_only_enabled_native_languages() {
-    assert_eq!(Language::ALL, &[Language::English, Language::Spanish]);
-    assert_eq!(Language::English.code(), "en");
-    assert_eq!(Language::Spanish.code(), "es");
-    assert_eq!(Language::English.native_name(), "English");
-    assert_eq!(Language::Spanish.native_name(), "Español");
+    let expected = [
+        ("en", "English"),
+        ("es", "Español"),
+        ("pt-BR", "Português (Brasil)"),
+        ("fr", "Français"),
+        ("de", "Deutsch"),
+        ("it", "Italiano"),
+        ("ru", "Русский"),
+        ("zh-Hans", "简体中文"),
+        ("ja", "日本語"),
+        ("ko", "한국어"),
+    ];
+    let actual: Vec<(&str, &str)> = Language::ALL
+        .iter()
+        .map(|language| (language.code(), language.native_name()))
+        .collect();
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn locale_tags_and_regional_variants_map_to_supported_languages() {
+    let expected = [
+        ("en_US.UTF-8", "en"),
+        ("en_GB", "en"),
+        ("es_ES.UTF-8", "es"),
+        ("es-419", "es"),
+        ("pt_BR.UTF-8", "pt-BR"),
+        ("pt-BR", "pt-BR"),
+        ("pt_BR@euro", "pt-BR"),
+        ("fr_FR.UTF-8", "fr"),
+        ("fr_CA.UTF-8", "fr"),
+        ("de_DE.UTF-8", "de"),
+        ("de_AT.UTF-8", "de"),
+        ("it_IT.UTF-8", "it"),
+        ("ru_RU.UTF-8", "ru"),
+        ("ru_RU.KOI8-R", "ru"),
+        ("zh_CN.UTF-8", "zh-Hans"),
+        ("zh-Hans", "zh-Hans"),
+        ("zh_SG.UTF-8", "zh-Hans"),
+        ("ja_JP.UTF-8", "ja"),
+        ("ko_KR.UTF-8", "ko"),
+    ];
+    for (locale, code) in expected {
+        assert_eq!(
+            Language::from_locale(locale).code(),
+            code,
+            "locale {locale}"
+        );
+    }
+    assert_eq!(Language::from_locale("zz_ZZ.UTF-8").code(), "en");
+    assert_eq!(Language::from_locale("zh_TW.UTF-8").code(), "en");
+}
+
+#[test]
+fn toggle_cycles_through_all_supported_languages_in_order() {
+    let mut language = Language::English;
+    let mut seen = Vec::new();
+    for _ in 0..Language::ALL.len() {
+        seen.push(language.code());
+        language = language.toggle();
+    }
+    assert_eq!(language, Language::English);
+    assert_eq!(
+        seen,
+        [
+            "en", "es", "pt-BR", "fr", "de", "it", "ru", "zh-Hans", "ja", "ko"
+        ]
+    );
 }
 
 #[test]
@@ -89,6 +152,18 @@ fn locale_environment_falls_through_empty_values_in_order() {
         Language::Spanish
     );
     assert_eq!(
+        from_pairs(&[("LC_ALL", ""), ("LC_MESSAGES", ""), ("LANG", "ru_RU.UTF-8")]).code(),
+        "ru"
+    );
+    assert_eq!(
+        from_pairs(&[("LC_ALL", ""), ("LC_MESSAGES", ""), ("LANG", "pt_BR.UTF-8")]).code(),
+        "pt-BR"
+    );
+    assert_eq!(
+        from_pairs(&[("LC_ALL", ""), ("LC_MESSAGES", ""), ("LANG", "zh_CN.UTF-8")]).code(),
+        "zh-Hans"
+    );
+    assert_eq!(
         from_pairs(&[("LC_ALL", "en_US.UTF-8"), ("LANG", "es_ES.UTF-8")]),
         Language::English
     );
@@ -101,6 +176,11 @@ fn locale_environment_falls_through_empty_values_in_order() {
 
 #[test]
 fn every_enabled_language_has_one_complete_catalog_file() {
+    assert_eq!(
+        Language::ALL.len(),
+        10,
+        "all ten S1 languages must be active"
+    );
     let mut catalogs: Vec<(Language, BTreeMap<String, String>)> = Vec::new();
     for &language in Language::ALL {
         let path = locale_file_path(language.code());
@@ -136,6 +216,20 @@ fn every_enabled_language_has_one_complete_catalog_file() {
                 placeholders(value),
                 placeholders(translated),
                 "placeholder mismatch for {key:?} in {}",
+                language.code()
+            );
+        }
+        if language.code() != "en" {
+            assert_ne!(
+                entries.get("common.on"),
+                english.get("common.on"),
+                "{} must translate common.on, not copy English",
+                language.code()
+            );
+            assert_ne!(
+                entries.get("live.effect_warning"),
+                english.get("live.effect_warning"),
+                "{} must localize the flash warning",
                 language.code()
             );
         }

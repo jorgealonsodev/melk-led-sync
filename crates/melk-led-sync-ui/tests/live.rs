@@ -560,9 +560,15 @@ fn keyboard_shortcuts_drive_scan_selection_explicit_actions_confirm_and_language
     assert!(!output.shapes.is_empty());
     output.drop_without_applying_deltas();
 
-    press(&ctx, &mut app, Key::L);
-    assert_eq!(app.language(), Language::Spanish);
-    press(&ctx, &mut app, Key::L);
+    let mut language_index = Language::ALL
+        .iter()
+        .position(|&language| language == Language::English)
+        .expect("English is active");
+    for _ in 0..Language::ALL.len() {
+        press(&ctx, &mut app, Key::L);
+        language_index = (language_index + 1) % Language::ALL.len();
+        assert_eq!(app.language(), Language::ALL[language_index]);
+    }
     assert_eq!(app.language(), Language::English);
 
     press(&ctx, &mut app, Key::S);
@@ -607,8 +613,8 @@ fn keyboard_shortcuts_drive_scan_selection_explicit_actions_confirm_and_language
         Some((A.into(), WantedState::Effect(53, 60, 25)))
     );
 
-    // Both languages and both theme palettes render without panicking.
-    for language in [Language::English, Language::Spanish] {
+    // Every enabled language and both theme palettes render without panicking.
+    for &language in Language::ALL {
         app.set_language(language);
         let output = ctx.run_ui(eframe::egui::RawInput::default(), |ui| app.render(ui));
         assert!(!output.shapes.is_empty());
@@ -637,5 +643,153 @@ fn live_state_helpers_include_prd_status_fields() {
         }],
     };
     assert_eq!(state, expected.lights[0]);
+    harness.finish();
+}
+
+fn find_text_center(output: &eframe::egui::FullOutput, needle: &str) -> Option<eframe::egui::Pos2> {
+    fn visit(
+        shape: &eframe::egui::epaint::Shape,
+        needle: &str,
+        found: &mut Option<eframe::egui::Pos2>,
+    ) {
+        match shape {
+            eframe::egui::epaint::Shape::Text(text) => {
+                if text.galley.text().trim() == needle {
+                    *found = Some(text.pos + text.galley.rect.center().to_vec2());
+                }
+            }
+            eframe::egui::epaint::Shape::Vec(shapes) => {
+                for shape in shapes {
+                    visit(shape, needle, found);
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut found = None;
+    for clipped in &output.shapes {
+        visit(&clipped.shape, needle, &mut found);
+    }
+    found
+}
+
+fn click_at(ctx: &eframe::egui::Context, app: &mut LiveApp, pos: eframe::egui::Pos2) {
+    let input = eframe::egui::RawInput {
+        events: vec![
+            eframe::egui::Event::PointerMoved(pos),
+            eframe::egui::Event::PointerButton {
+                pos,
+                button: eframe::egui::PointerButton::Primary,
+                pressed: true,
+                modifiers: eframe::egui::Modifiers::NONE,
+            },
+            eframe::egui::Event::PointerButton {
+                pos,
+                button: eframe::egui::PointerButton::Primary,
+                pressed: false,
+                modifiers: eframe::egui::Modifiers::NONE,
+            },
+        ],
+        ..Default::default()
+    };
+    ctx.run_ui(input, |ui| app.render(ui))
+        .drop_without_applying_deltas();
+}
+
+#[test]
+fn compact_language_picker_switches_live_without_control_side_effects() {
+    use eframe::egui::Context;
+    let harness = start(vec![light(A, "MELK-OF10", true, Some(-40))]);
+    let mut app = scanned_and_selected(&harness);
+    let ctx = Context::default();
+    let scans_before = harness.shared.lock().expect("lock").scan_calls;
+    let before_lights = app.lights().to_vec();
+    let before_selected = app.selected_address().map(str::to_owned);
+
+    let first = ctx.run_ui(eframe::egui::RawInput::default(), |ui| app.render(ui));
+    assert!(
+        find_text_center(&first, "Français").is_none(),
+        "other native names stay inside the compact picker"
+    );
+    let picker = find_text_center(&first, "English").expect("selected native language");
+    first.drop_without_applying_deltas();
+
+    click_at(&ctx, &mut app, picker);
+    let opened = ctx.run_ui(eframe::egui::RawInput::default(), |ui| app.render(ui));
+    let target = find_text_center(&opened, "Français").expect("native language menu item");
+    opened.drop_without_applying_deltas();
+
+    click_at(&ctx, &mut app, target);
+    wait_idle_rendering(&ctx, &mut app);
+
+    assert_eq!(app.language(), Language::from_locale("fr_FR.UTF-8"));
+    assert_eq!(app.lights(), before_lights.as_slice());
+    assert_eq!(app.selected_address().map(str::to_owned), before_selected);
+    assert_eq!(backend_calls(&harness), 0, "language switch never writes");
+    assert_eq!(apply_count(&harness), 0, "language switch never writes");
+    assert_eq!(
+        harness.shared.lock().expect("lock").scan_calls,
+        scans_before,
+        "language switch never rescans"
+    );
+    harness.finish();
+}
+
+#[test]
+fn compact_picker_fits_minimum_and_default_live_windows() {
+    use eframe::egui::{Context, Pos2, RawInput, Rect, Vec2};
+    let harness = start(vec![light(A, "MELK-OF10", true, Some(-40))]);
+    for (width, height) in [(720.0, 520.0), (900.0, 640.0)] {
+        let screen = Rect::from_min_size(Pos2::ZERO, Vec2::new(width, height));
+        let ctx = Context::default();
+        let mut app = LiveApp::with_runtime_root(Language::English, harness.root.clone());
+        wait_idle(&mut app);
+        let input = RawInput {
+            screen_rect: Some(screen),
+            ..Default::default()
+        };
+        let first = ctx.run_ui(input, |ui| app.render(ui));
+        let picker = find_text_center(&first, "English").expect("native picker label");
+        assert!(
+            screen.contains(picker),
+            "{width}x{height}: picker {picker:?} outside {screen:?}"
+        );
+        first.drop_without_applying_deltas();
+
+        let click = RawInput {
+            screen_rect: Some(screen),
+            events: vec![
+                eframe::egui::Event::PointerMoved(picker),
+                eframe::egui::Event::PointerButton {
+                    pos: picker,
+                    button: eframe::egui::PointerButton::Primary,
+                    pressed: true,
+                    modifiers: eframe::egui::Modifiers::NONE,
+                },
+                eframe::egui::Event::PointerButton {
+                    pos: picker,
+                    button: eframe::egui::PointerButton::Primary,
+                    pressed: false,
+                    modifiers: eframe::egui::Modifiers::NONE,
+                },
+            ],
+            ..Default::default()
+        };
+        ctx.run_ui(click, |ui| app.render(ui))
+            .drop_without_applying_deltas();
+        let opened = ctx.run_ui(
+            RawInput {
+                screen_rect: Some(screen),
+                ..Default::default()
+            },
+            |ui| app.render(ui),
+        );
+        let last = find_text_center(&opened, "한국어").expect("last native menu item");
+        assert!(
+            screen.contains(last),
+            "{width}x{height}: last menu item {last:?} outside {screen:?}"
+        );
+        opened.drop_without_applying_deltas();
+    }
     harness.finish();
 }

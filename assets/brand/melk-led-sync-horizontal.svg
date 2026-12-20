@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="844" height="200" viewBox="0 0 844 200" role="img" aria-labelledby="title desc" color="#12132E">
+  <title id="title">melk-led-sync horizontal logo</title>
+  <desc id="desc">The melk-led-sync folded LED ribbon icon followed by the lowercase wordmark melk-led-sync drawn as vector outlines.</desc>
+  <defs>
+    <linearGradient id="tile-bg" x1="56" y1="36" x2="456" y2="484" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#171A3D"/>
+      <stop offset="0.48" stop-color="#0C0E24"/>
+      <stop offset="1" stop-color="#090A1A"/>
+    </linearGradient>
+    <radialGradient id="tile-glow" cx="50%" cy="47%" r="56%">
+      <stop offset="0" stop-color="#5557FF" stop-opacity="0.28"/>
+      <stop offset="0.52" stop-color="#7C3AED" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tile-sheen" x1="256" y1="20" x2="256" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="96" y1="330" x2="416" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22E6FF"/>
+      <stop offset="0.30" stop-color="#47A6FF"/>
+      <stop offset="0.55" stop-color="#9A68FF"/>
+      <stop offset="0.78" stop-color="#E857DB"/>
+      <stop offset="1" stop-color="#FF5FA8"/>
+    </linearGradient>
+    <linearGradient id="wm-accent" x1="211" y1="0" x2="462" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22CFFF"/>
+      <stop offset="0.48" stop-color="#9A68FF"/>
+      <stop offset="1" stop-color="#FF5FA8"/>
+    </linearGradient>
+    <clipPath id="ribbon-clip">
+      <path d="M160 424V271.2L256 391.2L352 271.2V424H416V88.8L256 288.8L96 88.8V424Z"/>
+    </clipPath>
+    <mask id="sync-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#FFFFFF"/>
+      <rect x="72" y="344" width="112" height="9" rx="1" fill="#000000" transform="rotate(10 128 348.5)"/>
+      <rect x="328" y="344" width="112" height="9" rx="1" fill="#000000" transform="rotate(-10 384 348.5)"/>
+    </mask>
+  </defs>
+
+  <g id="icon" transform="translate(24 28) scale(0.28125)">
+    <rect x="16" y="16" width="480" height="480" rx="118" fill="url(#tile-bg)"/>
+    <rect x="16" y="16" width="480" height="480" rx="118" fill="url(#tile-glow)"/>
+    <rect x="16" y="16" width="480" height="480" rx="118" fill="url(#tile-sheen)"/>
+    <rect x="17.25" y="17.25" width="477.5" height="477.5" rx="116.75" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2.5"/>
+    <g mask="url(#sync-cuts)">
+      <g clip-path="url(#ribbon-clip)">
+        <rect x="88" y="80" width="336" height="352" fill="url(#ribbon)"/>
+        <polygon points="96,424 96,88.8 128,180 128,424" fill="#FFFFFF" fill-opacity="0.10"/>
+        <polygon points="128,424 128,180 160,271.2 160,424" fill="#000000" fill-opacity="0.13"/>
+        <polygon points="96,88.8 256,288.8 256,340 128,180" fill="#000000" fill-opacity="0.12"/>
+        <polygon points="128,180 256,340 256,391.2 160,271.2" fill="#FFFFFF" fill-opacity="0.09"/>
+        <polygon points="256,288.8 416,88.8 384,180 256,340" fill="#FFFFFF" fill-opacity="0.09"/>
+        <polygon points="256,340 384,180 352,271.2 256,391.2" fill="#000000" fill-opacity="0.13"/>
+        <polygon points="352,424 352,271.2 384,180 384,424" fill="#000000" fill-opacity="0.09"/>
+        <polygon points="384,424 384,180 416,88.8 416,424" fill="#FFFFFF" fill-opacity="0.08"/>
+        <path d="M96 88.8L160 271.2M256 288.8V391.2M416 88.8L352 271.2" fill="none" stroke="#070818" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round"/>
+        <rect x="106" y="411" width="44" height="6" rx="3" fill="#C9FAFF" fill-opacity="0.95"/>
+        <rect x="362" y="411" width="44" height="6" rx="3" fill="#FFD3E8" fill-opacity="0.95"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="wordmark" transform="translate(196 125)" aria-label="melk-led-sync">
+    <path fill="currentColor" d="M4.67 0H17.92V-27.99C17.92 -34.1 21.7 -37.51 26.41 -37.51C31.04 -37.51 34.28 -34.32 34.28 -29.38V0H47.03V-28.57C47.03 -33.87 50.22 -37.51 55.34 -37.51C59.88 -37.51 63.38 -34.72 63.38 -29.02V0H76.59V-31.45C76.59 -42.32 69.81 -48.43 60.69 -48.43C53.82 -48.43 47.98 -44.97 45.51 -39.17C43.53 -44.97 38.18 -48.43 31.8 -48.43C25.79 -48.43 20.26 -45.33 17.43 -38.9V-47.44H4.67Z M107.63 1.08C119.13 1.08 128.3 -5.48 130.05 -14.91H117.96C116.75 -11.23 113.2 -8.85 108.04 -8.85C101.07 -8.85 97.03 -13.39 96.81 -20.39H130.54V-23.94C130.54 -38.41 121.15 -48.52 107.18 -48.52C93.57 -48.52 83.91 -38.14 83.91 -23.67C83.91 -9.25 93.26 1.08 107.63 1.08ZM96.9 -28.84C97.62 -34.77 101.52 -38.45 107.45 -38.45C113.43 -38.45 117.38 -34.77 118.05 -28.84Z M150.89 -66.93H137.64V0H150.89Z M160.24 0H173.49V-15.05L177.31 -19.27L191.28 0H206.78L187.23 -26.86L205.79 -47.44H190.24L173.62 -29.29H173.49V-66.93H160.24Z M265.04 -66.93H251.79V0H265.04Z M296.04 1.08C307.54 1.08 316.7 -5.48 318.45 -14.91H306.37C305.15 -11.23 301.61 -8.85 296.44 -8.85C289.48 -8.85 285.43 -13.39 285.21 -20.39H318.95V-23.94C318.95 -38.41 309.56 -48.52 295.59 -48.52C281.97 -48.52 272.32 -38.14 272.32 -23.67C272.32 -9.25 281.66 1.08 296.04 1.08ZM285.3 -28.84C286.02 -34.77 289.93 -38.45 295.86 -38.45C301.83 -38.45 305.78 -34.77 306.46 -28.84Z M344.51 0.99C350.75 0.99 355.83 -1.75 358.57 -7.28H358.61V0H371.64V-66.93H358.43V-40.88H358.39C355.33 -46 350.57 -48.43 344.42 -48.43C332.29 -48.43 323.98 -38.32 323.98 -23.76C323.98 -8.89 332.11 0.99 344.51 0.99ZM347.92 -9.79C341.5 -9.79 337.32 -14.87 337.32 -23.76C337.32 -32.66 341.5 -37.73 347.92 -37.73C354.61 -37.73 359.06 -32.21 359.06 -23.76C359.06 -15.27 354.61 -9.79 347.92 -9.79Z M441.67 1.17C454.07 1.17 462.7 -5.03 462.7 -14.51C462.7 -21.47 458.29 -25.61 448.72 -27.49L439.74 -29.24C436.1 -30.01 433.99 -31.58 433.99 -34.01C433.99 -36.84 436.73 -39.04 441.27 -39.04C445.94 -39.04 449.17 -36.21 449.26 -32.39H461.53C461.26 -42.27 453.17 -48.43 440.91 -48.43C428.55 -48.43 420.78 -42.5 420.78 -33.51C420.78 -26.14 425.68 -21.47 434.89 -19.68L443.2 -18.06C447.06 -17.29 449.35 -15.81 449.35 -13.3C449.35 -10.38 446.34 -8.31 441.45 -8.31C436.28 -8.31 433.23 -10.78 432.73 -14.91H419.71C420.51 -4.72 429.36 1.17 441.67 1.17Z M470.96 18.78H479.72C487.09 18.78 491.67 15.23 494.68 7.32L515.57 -47.44H501.82L493.83 -23.99C492.7 -20.62 491.67 -17.16 490.64 -13.75C489.65 -17.16 488.57 -20.57 487.49 -23.99L479.54 -47.44H465.66L483.9 -0.18L482.6 3.28C481.34 6.92 480.12 8.31 476.98 8.31H470.96Z M533.99 -26.37C533.99 -33.74 537.8 -37.02 543.29 -37.02C548.81 -37.02 552 -33.65 552 -27.27V0H565.21V-29.69C565.21 -41.69 558.69 -48.43 548.59 -48.43C541.76 -48.43 536.95 -45.37 533.76 -39.98V-47.44H520.73V0H533.99Z M596.34 1.08C608.96 1.08 618.04 -6.87 618.62 -17.83H605.73C604.87 -12.85 601.86 -9.61 596.52 -9.61C589.87 -9.61 585.87 -15.05 585.87 -23.67C585.87 -32.34 589.82 -37.82 596.52 -37.82C601.82 -37.82 605.14 -34.54 605.82 -29.69H618.62C617.77 -40.74 608.83 -48.52 596.34 -48.52C582.1 -48.52 572.53 -38.36 572.53 -23.67C572.53 -8.98 582.05 1.08 596.34 1.08Z"/>
+    <path fill="url(#wm-accent)" d="M241.86 -31.67H211.45V-21.07H241.86Z M412.02 -31.67H381.61V-21.07H412.02Z"/>
+  </g>
+</svg>
